@@ -15,7 +15,7 @@ class IsolateService<I, O> {
   ReceivePort? _mainRecv;
   SendPort? _workerSend;
 
-  Future<void> start<T>(T initData) async {
+  Future<void> init<T>(T initData) async {
     if (_isolate != null) return;
 
     final mainRecv = ReceivePort();
@@ -27,7 +27,7 @@ class IsolateService<I, O> {
       errorsAreFatal: true,
     );
 
-    // listen message pertama dari main receiver
+    // listen message pertama berupa alamat pengiriman worker (sendport)
     _workerSend = await mainRecv.first as SendPort;
   }
 
@@ -37,6 +37,7 @@ class IsolateService<I, O> {
       throw StateError('IsolateService has not been started');
     }
 
+    //kirim data beserta alamat pengiriman (sendport) untuk diproses di worker
     final responseRecv = ReceivePort();
     workerSend.send(RequestMessage<I>(data, responseRecv.sendPort));
 
@@ -55,7 +56,7 @@ class IsolateService<I, O> {
     }
   }
 
-  Future<void> close() async {
+  Future<void> dispose() async {
     _workerSend?.send(CloseMessage());
     _mainRecv?.close();
 
@@ -66,24 +67,22 @@ class IsolateService<I, O> {
   }
 
   // helper buat build entry point isolate
-
   static void buildEntry<I extends Object?, O extends Object?>(
     SendPort mainSend, {
     required FutureOr<O> Function(I payload) onMessage,
     FutureOr<void> Function()? onClose,
   }) async {
-    // buka port untuk terima message
     final recv = ReceivePort();
 
-    // kirim message pertama alamat sendPort dari receiver ini ke main
+    // kirim alamat pengiriman worker ini (recv.sendport) ke main
     mainSend.send(recv.sendPort);
 
     // listen message dari receiver
     await for (final msg in recv) {
       switch (msg) {
-        case RequestMessage<I>(:final payload, :final responseSend):
+        case RequestMessage<I>(:final data, :final responseSend):
           try {
-            final result = await onMessage(payload);
+            final result = await onMessage(data);
             responseSend.send(ResponseMessage<O>(result));
           } catch (e) {
             responseSend.send(ErrorMessage(e.toString()));

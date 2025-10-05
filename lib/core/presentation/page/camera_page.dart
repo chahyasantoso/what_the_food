@@ -35,7 +35,7 @@ class CameraOverlay extends StatefulWidget {
 class _CameraOverlayState extends State<CameraOverlay> {
   late CameraProvider _provider;
 
-  final FoodClassificationWorker _foodWorker = FoodClassificationWorker();
+  final FoodClassificationService _foodService = FoodClassificationService();
 
   @override
   void initState() {
@@ -43,8 +43,6 @@ class _CameraOverlayState extends State<CameraOverlay> {
     _provider = context.read<CameraProvider>();
     _provider.addListener(_onCapture);
     _provider.addListener(_onStream);
-
-    _foodWorker.init();
   }
 
   @override
@@ -52,7 +50,7 @@ class _CameraOverlayState extends State<CameraOverlay> {
     _provider.removeListener(_onCapture);
     _provider.removeListener(_onStream);
     _framesSub?.cancel();
-    _foodWorker.close();
+    _foodService.dispose();
     super.dispose();
   }
 
@@ -62,8 +60,7 @@ class _CameraOverlayState extends State<CameraOverlay> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(captureState.message)));
-    }
-    if (captureState is CaptureSuccess) {
+    } else if (captureState is CaptureSuccess) {
       _provider.resetCaptureState();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Captured: ${captureState.file.path}')),
@@ -73,36 +70,23 @@ class _CameraOverlayState extends State<CameraOverlay> {
 
   StreamSubscription<CameraImage>? _framesSub;
 
-  void _onStream() {
+  void _onStream() async {
     final streamState = _provider.streamState;
     if (streamState is StreamRunning) {
-      debugPrint('Stream running...');
       _framesSub ??= streamState.frames.listen((frameImage) async {
-        final result = await _foodWorker.inferCameraImage(frameImage);
+        final result = await _foodService.classify(frameImage);
         debugPrint('Classification result: $result');
       });
     } else {
       _framesSub?.cancel();
       _framesSub = null;
-      // await _foodWorker.close();
-    }
-    if (streamState is StreamStarting) {
-    } else if (streamState is StreamIdle) {
-      _foodWorker.close();
-    } else if (streamState is StreamError) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(streamState.message)));
-    }
-  }
 
-  void _startStream() async {
-    await _foodWorker.start();
-    await _provider.startStream();
-  }
-
-  void _stopStream() async {
-    await _provider.stopStream();
+      if (streamState is StreamError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(streamState.message)));
+      }
+    }
   }
 
   @override
@@ -131,14 +115,14 @@ class _CameraOverlayState extends State<CameraOverlay> {
           FloatingActionButton.small(
             heroTag: 'start-stream',
             tooltip: 'Start Stream',
-            onPressed: isStreamRunning ? null : _startStream,
+            onPressed: isStreamRunning ? null : provider.startStream,
             child: const Icon(Icons.play_arrow),
           ),
           const SizedBox(width: 8),
           FloatingActionButton.small(
             heroTag: 'stop-stream',
             tooltip: 'Stop Stream',
-            onPressed: isStreamRunning ? _stopStream : null,
+            onPressed: isStreamRunning ? provider.stopStream : null,
             child: const Icon(Icons.stop),
           ),
           const SizedBox(width: 8),

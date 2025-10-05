@@ -1,74 +1,9 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
-
-class FoodClassificationWorker {
-  final IsolateService _isolateService =
-      IsolateService<CameraImage, List<ClassificationResult>>(entry: _entry);
-
-  @pragma('vm:entry-point')
-  static void _entry(InitialMessage init) async {
-    IsolateService.initToken(init.token);
-
-    final model = init.data as FoodClassificationModel?;
-    final foodService = FoodClassificationService(model: model);
-
-    List<ClassificationResult> onMessage(CameraImage payload) {
-      debugPrint('Classifying image in isolate...');
-      return foodService.classify(payload);
-    }
-
-    IsolateService.buildEntry(
-      init.mainSend,
-      onMessage: onMessage,
-      onClose: foodService.close,
-    );
-  }
-
-  FoodClassificationModel? _model;
-
-  Future<void> init() async {
-    final modelPath = 'assets/mobilenet.tflite';
-    final options = InterpreterOptions()
-      ..useNnApiForAndroid = true
-      ..useMetalDelegateForIOS = true;
-
-    final interpreter = await Interpreter.fromAsset(
-      modelPath,
-      options: options,
-    );
-
-    _model = FoodClassificationModel(
-      interpreterAddress: interpreter.address,
-      labels: ['Pizza', 'Burger', 'Salad'],
-    );
-  }
-
-  Future<void> start() async {
-    await init();
-    await _isolateService.start<FoodClassificationModel?>(_model);
-  }
-
-  Future<List<ClassificationResult>> inferCameraImage(CameraImage image) async {
-    return await _isolateService.send(image);
-  }
-
-  Future<void> close() async {
-    await _isolateService.close();
-  }
-}
-
-class FoodClassificationModel {
-  final int interpreterAddress;
-  final List<String> labels;
-  FoodClassificationModel({
-    required this.interpreterAddress,
-    required this.labels,
-  });
-}
 
 class FoodClassificationService {
   final modelPath = 'assets/mobilenet.tflite';
@@ -76,18 +11,16 @@ class FoodClassificationService {
 
   late final Interpreter _interpreter;
   late final List<String> _labels;
-  late Tensor _inputTensor;
-  late Tensor _outputTensor;
+
+  Tensor get _inputTensor => _interpreter.getInputTensors().first;
+  Tensor get _outputTensor => _interpreter.getOutputTensors().first;
 
   FoodClassificationService({FoodClassificationModel? model}) {
     if (model != null) {
       _interpreter = Interpreter.fromAddress(model.interpreterAddress);
       _labels = model.labels;
-      _inputTensor = _interpreter.getInputTensors().first;
-      _outputTensor = _interpreter.getOutputTensors().first;
     } else {
-      _loadModel();
-      _loadLabels();
+      _initModel();
     }
   }
 
@@ -95,81 +28,108 @@ class FoodClassificationService {
     return FoodClassificationService(model: model);
   }
 
-  Future<void> _loadModel() async {
+  Future<void> _initModel() async {
+    await _loadModelFromAsset();
+    await _loadLabelsFromAsset();
+    _startIsolate();
+  }
+
+  Future<void> _loadModelFromAsset() async {
     final options = InterpreterOptions()
       ..useNnApiForAndroid = true
       ..useMetalDelegateForIOS = true;
 
     _interpreter = await Interpreter.fromAsset(modelPath, options: options);
-    _inputTensor = _interpreter.getInputTensors().first;
-    _outputTensor = _interpreter.getOutputTensors().first;
   }
 
-  Future<void> _loadLabels() async {
+  Future<void> _loadLabelsFromAsset() async {
     final labelTxt = await rootBundle.loadString(labelsPath);
     _labels = labelTxt.split('\n');
   }
 
-  List<ClassificationResult> classify(CameraImage payload) {
-    // final input = _preprocess(payload);
-
-    // final numClasses = _outputTensor.shape.reduce((a, b) => a * b);
-    // final output = Uint8List(
-    //   numClasses,
-    // ).reshape(_outputTensor.shape).cast<Uint8List>();
-
-    // _interpreter.run(input, output);
-
-    // final result = _postprocess(output);
-
-    debugPrint('Classification model = $_labels');
-    debugPrint('Input tensor = ${_inputTensor.shape}');
-    debugPrint('Output tensor = ${_outputTensor.shape}');
+  List<ClassificationResult> _classify(CameraImage payload) {
     final result = [
       ClassificationResult('Pizza', 0.8),
       ClassificationResult('Burger', 0.15),
       ClassificationResult('Salad', 0.05),
     ];
-
     return result;
   }
 
   List<Uint8List> _preprocess(CameraImage image) {
-    // convert CameraImage to RGB Uint8List
-    // resize to input size
-
-    final totalInputSize = _inputTensor.shape.reduce((a, b) => a * b);
-    final rgb = Uint8List(totalInputSize);
-    final result = rgb.reshape(_inputTensor.shape);
-
-    return result as List<Uint8List>;
+    throw UnimplementedError();
   }
 
   List<ClassificationResult> _postprocess(List<Uint8List> output) {
-    // dequantize, map to labels, sort by score
-    final rawOutput = output.first;
-    final scale = _outputTensor.params.scale;
-    final zeroPoint = _outputTensor.params.zeroPoint;
-
-    final scores = List<double>.generate(
-      rawOutput.length,
-      (i) => (rawOutput[i] - zeroPoint) * scale,
-    );
-
-    final results =
-        List.generate(
-            scores.length,
-            (i) => ClassificationResult(_labels[i], scores[i]),
-          )
-          ..removeWhere((result) => result.score == 0.0)
-          ..sort((a, b) => b.score.compareTo(a.score));
-
-    return results;
+    throw UnimplementedError();
   }
 
-  void close() {
+  IsolateService? _isolateService;
+
+  Future<void> _startIsolate() async {
+    if (_isolateService != null) return;
+
+    _isolateService = IsolateService<CameraImage, List<ClassificationResult>>(
+      entry: _entry,
+    );
+    final foodModel = FoodClassificationModel(
+      interpreterAddress: _interpreter.address,
+      labels: _labels,
+    );
+    await _isolateService?.init(foodModel);
+  }
+
+  Future<List<ClassificationResult>> classify(
+    CameraImage image, {
+    bool debug = false,
+  }) async {
+    final isolateService = _isolateService;
+    if (isolateService == null) {
+      if (!debug) debugPrint("processing from main");
+      return _classify(image);
+    } else {
+      return await isolateService.send(image);
+    }
+  }
+
+  Future<void> _stopIsolate() async {
+    await _isolateService?.dispose();
+    _isolateService = null;
+  }
+
+  Future<void> dispose() async {
+    await _stopIsolate();
     _interpreter.close();
   }
+
+  @pragma('vm:entry-point')
+  static void _entry(InitialMessage init) async {
+    IsolateService.initToken(init.token);
+
+    // karena gak bisa load asset di worker
+    // maka kirim data asset di init
+    final foodService = FoodClassificationService.fromModel(
+      init.data as FoodClassificationModel,
+    );
+
+    IsolateService.buildEntry(
+      init.mainSend,
+      onMessage: (CameraImage image) {
+        debugPrint("processing from isolate");
+        return foodService.classify(image, debug: true);
+      },
+    );
+  }
+}
+
+class FoodClassificationModel {
+  final int interpreterAddress;
+  final List<String> labels;
+
+  FoodClassificationModel({
+    required this.interpreterAddress,
+    required this.labels,
+  });
 }
 
 class ClassificationResult {

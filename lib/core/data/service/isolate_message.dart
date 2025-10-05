@@ -12,9 +12,9 @@ final class InitialMessage<T> extends IsolateMessage {
 }
 
 final class RequestMessage<T extends Object?> extends IsolateMessage {
-  final T payload;
+  final T data;
   final SendPort responseSend;
-  RequestMessage(this.payload, this.responseSend);
+  RequestMessage(this.data, this.responseSend);
 }
 
 final class ResponseMessage<T extends Object?> extends IsolateMessage {
