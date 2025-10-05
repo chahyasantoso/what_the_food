@@ -1,0 +1,2 @@
+Hello from the asset bundle!
+This message was loaded from a file.

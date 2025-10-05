@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:what_the_food/core/data/service/image_service.dart';
 import 'package:what_the_food/core/presentation/page/camera_page.dart';
+import 'package:what_the_food/core/presentation/provider/my_image_provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider(create: (context) => ImageService()),
+        ChangeNotifierProvider(
+          create: (context) => MyImageProvider(context.read<ImageService>()),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

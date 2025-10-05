@@ -1,6 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'package:what_the_food/core/data/camera_service.dart';
+import 'package:what_the_food/core/data/service/camera_service.dart';
 
 import '../state/camera_state.dart';
 import '../state/capture_state.dart';
@@ -90,6 +90,7 @@ class CameraProvider extends ChangeNotifier {
   }
 
   Future<void> capture({bool resumeStreamAfter = false}) async {
+    if (!_cameraService.isReady) return;
     if (_captureState is CaptureInProgress) return;
 
     final wasStreaming = _cameraService.isStreaming;
@@ -117,6 +118,7 @@ class CameraProvider extends ChangeNotifier {
   }
 
   Future<void> startStream() async {
+    if (!_cameraService.isReady) return;
     if (_cameraService.isStreaming) return;
 
     _streamState = const StreamStarting();
@@ -141,8 +143,6 @@ class CameraProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-  Future<void> disposeAsync() => _cameraService.dispose();
 
   @override
   void dispose() {
