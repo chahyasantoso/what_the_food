@@ -4,46 +4,54 @@ import 'dart:isolate';
 import 'package:flutter/services.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 
-typedef WorkerEntrypoint = void Function(InitialMessage init);
-
-class IsolateService<I, O> {
-  final WorkerEntrypoint entry;
+class IsolateService<I, O, T> {
+  final void Function(InitialMessage<T>) entry;
 
   IsolateService({required this.entry});
 
   Isolate? _isolate;
-  ReceivePort? _mainRecv;
   SendPort? _workerSend;
+  ReceivePort? _exitRecv;
 
-  Future<void> init<T>(T initData) async {
-    if (_isolate != null) return;
+  Future<void> init([T? initData]) async {
+    if (_workerSend != null) return;
 
-    final mainRecv = ReceivePort();
-    _mainRecv = mainRecv;
+    final initRecv = ReceivePort();
+    final exitRecv = ReceivePort();
+    _exitRecv = exitRecv;
 
     _isolate = await Isolate.spawn(
       entry,
-      InitialMessage(mainRecv.sendPort, RootIsolateToken.instance, initData),
+      InitialMessage<T>(
+        initRecv.sendPort,
+        RootIsolateToken.instance,
+        initData,
+      ),
+      onExit: exitRecv.sendPort,
       errorsAreFatal: true,
     );
 
-    // listen message pertama berupa alamat pengiriman worker (sendport)
-    _workerSend = await mainRecv.first as SendPort;
+    // listen pesan pertama dari initRecv (alamat worker)
+    _workerSend = await initRecv.first as SendPort;
+    initRecv.close();
+
+    exitRecv.listen((_) async {
+      exitRecv.close();
+      _workerSend = null;
+      _isolate = null;
+      _exitRecv = null;
+    });
   }
 
   Future<O> send(I data) async {
     final workerSend = _workerSend;
-    if (workerSend == null) {
-      throw StateError('IsolateService has not been started');
-    }
+    if (workerSend == null) throw StateError("No worker address");
 
-    //kirim data beserta alamat pengiriman (sendport) untuk diproses di worker
-    final responseRecv = ReceivePort();
-    workerSend.send(RequestMessage<I>(data, responseRecv.sendPort));
+    final requestRecv = ReceivePort();
+    workerSend.send(RequestMessage<I>(data, requestRecv.sendPort));
 
     try {
-      // listen message pertama dari response receiver
-      final message = await responseRecv.first;
+      final message = await requestRecv.first;
       return switch (message) {
         ResponseMessage<O>(:final result) => result,
         ErrorMessage(:final message) => throw StateError(message),
@@ -52,40 +60,39 @@ class IsolateService<I, O> {
         ),
       };
     } finally {
-      responseRecv.close();
+      requestRecv.close();
     }
   }
 
   Future<void> dispose() async {
     _workerSend?.send(CloseMessage());
-    _mainRecv?.close();
-
+    _exitRecv?.close();
     _isolate?.kill(priority: Isolate.immediate);
+
     _isolate = null;
-    _mainRecv = null;
     _workerSend = null;
+    _exitRecv = null;
   }
 
   // helper buat build entry point isolate
-  static void buildEntry<I extends Object?, O extends Object?>(
-    SendPort mainSend, {
-    required FutureOr<O> Function(I payload) onMessage,
+  static void buildEntry<I, O>(
+    SendPort initSend, {
+    required FutureOr<O> Function(I) onMessage,
     FutureOr<void> Function()? onClose,
   }) async {
+    //buka receive port dan kirim alamat worker
     final recv = ReceivePort();
-
-    // kirim alamat pengiriman worker ini (recv.sendport) ke main
-    mainSend.send(recv.sendPort);
+    initSend.send(recv.sendPort);
 
     // listen message dari receiver
     await for (final msg in recv) {
       switch (msg) {
-        case RequestMessage<I>(:final data, :final responseSend):
+        case RequestMessage<I>(:final data, :final requestSend):
           try {
             final result = await onMessage(data);
-            responseSend.send(ResponseMessage<O>(result));
+            requestSend.send(ResponseMessage<O>(result));
           } catch (e) {
-            responseSend.send(ErrorMessage(e.toString()));
+            requestSend.send(ErrorMessage(e.toString()));
           }
         case CloseMessage():
           await onClose?.call();

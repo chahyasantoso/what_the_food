@@ -35,12 +35,15 @@ class CameraOverlay extends StatefulWidget {
 class _CameraOverlayState extends State<CameraOverlay> {
   late CameraProvider _provider;
 
-  final FoodClassificationService _foodService = FoodClassificationService();
+  late final LiveClassficationService _foodService;
 
   @override
   void initState() {
     super.initState();
     _provider = context.read<CameraProvider>();
+
+    _foodService = LiveClassficationService()..init();
+
     _provider.addListener(_onCapture);
     _provider.addListener(_onStream);
   }
@@ -69,14 +72,10 @@ class _CameraOverlayState extends State<CameraOverlay> {
   }
 
   StreamSubscription<CameraImage>? _framesSub;
-
   void _onStream() async {
     final streamState = _provider.streamState;
     if (streamState is StreamRunning) {
-      _framesSub ??= streamState.frames.listen((frameImage) async {
-        final result = await _foodService.classify(frameImage);
-        debugPrint('Classification result: $result');
-      });
+      _framesSub ??= streamState.frames.listen(_classify);
     } else {
       _framesSub?.cancel();
       _framesSub = null;
@@ -87,6 +86,18 @@ class _CameraOverlayState extends State<CameraOverlay> {
         ).showSnackBar(SnackBar(content: Text(streamState.message)));
       }
     }
+  }
+
+  bool _busy = false;
+  void _classify(CameraImage image) async {
+    if (_busy) return;
+    _busy = true;
+
+    final result = await _foodService.classify(image);
+    if (result.isNotEmpty) {
+      debugPrint('Classification result: ${result[0]}');
+    }
+    _busy = false;
   }
 
   @override
