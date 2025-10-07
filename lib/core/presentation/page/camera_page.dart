@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/food_classification_service.dart';
+import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
 import 'package:what_the_food/core/presentation/page/camera_view.dart';
 import 'package:what_the_food/core/presentation/state/camera_state.dart';
 import 'package:what_the_food/core/presentation/state/capture_state.dart';
@@ -35,14 +35,14 @@ class CameraOverlay extends StatefulWidget {
 class _CameraOverlayState extends State<CameraOverlay> {
   late CameraProvider _provider;
 
-  late final LiveClassficationService _foodService;
+  late final FoodClassifierIsolate _foodClassifier;
 
   @override
   void initState() {
     super.initState();
     _provider = context.read<CameraProvider>();
 
-    _foodService = LiveClassficationService()..init();
+    _foodClassifier = context.read<FoodClassifierIsolate>();
 
     _provider.addListener(_onCapture);
     _provider.addListener(_onStream);
@@ -53,7 +53,7 @@ class _CameraOverlayState extends State<CameraOverlay> {
     _provider.removeListener(_onCapture);
     _provider.removeListener(_onStream);
     _framesSub?.cancel();
-    _foodService.dispose();
+    _foodClassifier.dispose();
     super.dispose();
   }
 
@@ -93,7 +93,7 @@ class _CameraOverlayState extends State<CameraOverlay> {
     if (_busy) return;
     _busy = true;
 
-    final result = await _foodService.classify(image);
+    final result = await _foodClassifier.classify(image);
     if (result.isNotEmpty) {
       debugPrint('Classification result: ${result[0]}');
     }
