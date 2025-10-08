@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/presentation/page/camera_view.dart';
 import 'package:what_the_food/core/presentation/state/camera_state.dart';
 import 'package:what_the_food/core/presentation/state/capture_state.dart';
@@ -93,7 +94,9 @@ class _CameraOverlayState extends State<CameraOverlay> {
     if (_busy) return;
     _busy = true;
 
-    final result = await _foodClassifier.classify(image);
+    final imageData = ImageAdapter.fromCameraImage(image).data;
+
+    final result = await _foodClassifier.classify(imageData);
     if (result.isNotEmpty) {
       debugPrint('Classification result: ${result[0]}');
     }

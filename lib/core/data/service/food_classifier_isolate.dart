@@ -1,15 +1,15 @@
-import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:what_the_food/core/data/service/classifier_data.dart';
 import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/classifier_service.dart';
 import 'package:what_the_food/core/data/service/food_classifier.dart';
+import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
 
 class FoodClassifierIsolate {
   late final ClassifierService _service;
-  late final IsolateService<CameraImage, List<ClassifierResult>, ClassifierData>
+  late final IsolateService<ImageData, List<ClassifierResult>, ClassifierData>
   _isolateService;
 
   FoodClassifierIsolate({required ClassifierService service})
@@ -17,13 +17,13 @@ class FoodClassifierIsolate {
 
   Future<void> init() async {
     _isolateService =
-        IsolateService<CameraImage, List<ClassifierResult>, ClassifierData>(
+        IsolateService<ImageData, List<ClassifierResult>, ClassifierData>(
           entry: _entry,
         );
     await _isolateService.init(_service.toData());
   }
 
-  Future<List<ClassifierResult>> classify(CameraImage image) {
+  Future<List<ClassifierResult>> classify(ImageData image) {
     return _isolateService.send(image);
   }
 
@@ -41,9 +41,9 @@ class FoodClassifierIsolate {
 
     IsolateService.buildEntry(
       init.initSend,
-      onMessage: (CameraImage image) {
+      onMessage: (ImageData image) async {
         debugPrint('processing from isolate (composition)');
-        return foodClassification.classify(image);
+        return await foodClassification.classify(image);
       },
     );
   }

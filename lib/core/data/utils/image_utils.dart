@@ -40,14 +40,6 @@ class ImageUtils {
     return bestFit ?? lastCandidate ?? bytes;
   }
 
-  static Future<img.Image?> convertXFile(XFile file) async {
-    final bytes = await file.readAsBytes();
-    if (bytes.isEmpty) {
-      return null;
-    }
-    return img.decodeImage(bytes);
-  }
-
   // Converts a [CameraImage] in YUV420 format to [imageLib.Image] in RGB format
   static img.Image? convertCameraImage(CameraImage cameraImage) {
     final imageFormatGroup = cameraImage.format.group;
