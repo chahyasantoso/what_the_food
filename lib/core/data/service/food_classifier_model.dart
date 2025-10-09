@@ -1,13 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import 'package:what_the_food/core/data/service/classifier_data.dart';
+import 'package:what_the_food/core/data/service/model_metadata.dart';
 
-class ClassifierService {
-  ClassifierService({required this.interpreter, required this.labels}) {
-    _inputTensor = interpreter.getInputTensors().first;
-    _outputTensor = interpreter.getOutputTensors().first;
-  }
-
+class FoodClassifierModel {
   final Interpreter interpreter;
   final List<String> labels;
 
@@ -16,22 +11,27 @@ class ClassifierService {
   Tensor get inputTensor => _inputTensor;
   Tensor get outputTensor => _outputTensor;
 
-  factory ClassifierService.fromData(ClassifierData data) {
-    return ClassifierService(
-      interpreter: Interpreter.fromAddress(data.interpreterAddress),
-      labels: data.labels,
+  FoodClassifierModel({required this.interpreter, required this.labels}) {
+    _inputTensor = interpreter.getInputTensors().first;
+    _outputTensor = interpreter.getOutputTensors().first;
+  }
+
+  factory FoodClassifierModel.fromMetadata(ModelInfo modelInfo) {
+    return FoodClassifierModel(
+      interpreter: Interpreter.fromAddress(modelInfo.interpreterAddress),
+      labels: modelInfo.labels,
     );
   }
 
-  ClassifierData toData() => ClassifierData(
+  ModelInfo toModelInfo() => ModelInfo(
     interpreterAddress: interpreter.address,
     labels: labels,
   );
 
-  static Future<ClassifierService> fromAsset({
-    required String modelPath,
-    required String labelsPath,
-  }) async {
+  static Future<FoodClassifierModel> fromAsset() async {
+    final String modelPath = 'assets/mobilenet.tflite';
+    final String labelsPath = 'assets/labels.txt';
+
     final options = InterpreterOptions()
       ..useNnApiForAndroid = true
       ..useMetalDelegateForIOS = true;
@@ -44,7 +44,7 @@ class ClassifierService {
     final labelTxt = await rootBundle.loadString(labelsPath);
     final labels = labelTxt.split('\n');
 
-    return ClassifierService(
+    return FoodClassifierModel(
       interpreter: interpreter,
       labels: labels,
     );

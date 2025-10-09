@@ -1,34 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/classifier_service.dart';
-import 'package:what_the_food/core/data/service/food_classifier.dart';
 import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_service.dart';
+import 'package:what_the_food/core/data/service/isolate_service.dart';
 import 'package:what_the_food/core/presentation/page/camera_page.dart';
+import 'package:what_the_food/core/presentation/provider/food_classifier_provider.dart';
 import 'package:what_the_food/core/presentation/provider/my_image_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final ClassifierService classifier = await ClassifierService.fromAsset(
-    modelPath: FoodClassifier.modelPath,
-    labelsPath: FoodClassifier.labelsPath,
-  );
+  final model = await FoodClassifierModel.fromAsset();
 
   runApp(
     MultiProvider(
       providers: [
-        Provider(create: (_) => ImageService()),
+        Provider(
+          create: (_) => ImageService(),
+        ),
         Provider.value(
-          value: classifier,
+          value: model,
         ),
         Provider(
-          create: (context) =>
-              FoodClassifierIsolate(service: context.read<ClassifierService>())
-                ..init(),
+          create: (context) => IsolateService(),
+        ),
+        Provider(
+          create: (context) => FoodClassifierIsolate(
+            model: context.read<FoodClassifierModel>(),
+            isolateService: context.read<IsolateService>(),
+          )..init(),
         ),
         ChangeNotifierProvider(
-          create: (context) => MyImageProvider(context.read<ImageService>()),
+          create: (context) => FoodClassifierProvider(
+            context.read<FoodClassifierIsolate>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => MyImageProvider(
+            context.read<ImageService>(),
+          ),
         ),
       ],
       child: const MyApp(),

@@ -1,50 +1,47 @@
-import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/classifier_data.dart';
 import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/classifier_service.dart';
 import 'package:what_the_food/core/data/service/food_classifier.dart';
+import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
+import 'package:what_the_food/core/data/service/model_metadata.dart';
 
 class FoodClassifierIsolate {
-  late final ClassifierService _service;
-  late final IsolateService<ImageData, List<ClassifierResult>, ClassifierData>
-  _isolateService;
+  final FoodClassifierModel _model;
+  final IsolateService _isolateService;
 
-  FoodClassifierIsolate({required ClassifierService service})
-    : _service = service;
+  FoodClassifierIsolate({
+    required FoodClassifierModel model,
+    required IsolateService isolateService,
+  }) : _model = model,
+       _isolateService = isolateService;
 
   Future<void> init() async {
-    _isolateService =
-        IsolateService<ImageData, List<ClassifierResult>, ClassifierData>(
-          entry: _entry,
-        );
-    await _isolateService.init(_service.toData());
+    await _isolateService.init(_entry, _model.toModelInfo());
   }
 
-  Future<List<ClassifierResult>> classify(ImageData image) {
-    return _isolateService.send(image);
+  Future<List<ClassifierResult>> classify(ImageData imageData) {
+    return _isolateService.send(imageData);
   }
 
-  Future<void> dispose() async {
-    await _isolateService.dispose();
-    _service.dispose();
+  void dispose() {
+    _model.dispose();
+    _isolateService.dispose();
   }
 
   @pragma('vm:entry-point')
-  static void _entry(InitialMessage init) async {
+  static void _entry(InitialMessage<ModelInfo> init) async {
     IsolateService.initToken(init.token);
 
-    final service = ClassifierService.fromData(init.data);
-    final foodClassification = FoodClassifier(service: service);
+    final metadata = init.data;
+    if (metadata == null) throw ('Init failed, no metadata');
 
-    IsolateService.buildEntry(
+    final model = FoodClassifierModel.fromMetadata(metadata);
+    final foodClassification = FoodClassifier(model: model);
+
+    IsolateService.buildEntry<ImageData, List<ClassifierResult>>(
       init.initSend,
-      onMessage: (ImageData image) async {
-        debugPrint('processing from isolate (composition)');
-        return await foodClassification.classify(image);
-      },
+      onMessage: foodClassification.classify,
     );
   }
 }

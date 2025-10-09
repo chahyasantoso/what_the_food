@@ -1,4 +1,4 @@
-import 'package:camera/camera.dart';
+import 'package:what_the_food/core/data/service/image_adapter.dart';
 
 sealed class StreamState {
   const StreamState();
@@ -13,7 +13,7 @@ class StreamStarting extends StreamState {
 }
 
 class StreamRunning extends StreamState {
-  final Stream<CameraImage> frames;
+  final Stream<ImageData> frames;
   const StreamRunning(this.frames);
 }
 

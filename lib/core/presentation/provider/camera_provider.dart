@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:what_the_food/core/data/service/camera_service.dart';
+import 'package:what_the_food/core/data/service/image_adapter.dart';
 
 import '../state/camera_state.dart';
 import '../state/capture_state.dart';
@@ -89,12 +92,10 @@ class CameraProvider extends ChangeNotifier {
     await startCamera();
   }
 
-  Future<void> capture({bool resumeStreamAfter = false}) async {
+  Future<void> capture() async {
     if (!_cameraService.isReady) return;
     if (_captureState is CaptureInProgress) return;
-
-    final wasStreaming = _cameraService.isStreaming;
-    if (wasStreaming) await stopStream();
+    if (_cameraService.isStreaming) await stopStream();
 
     _captureState = const CaptureInProgress();
     notifyListeners();
@@ -105,16 +106,28 @@ class CameraProvider extends ChangeNotifier {
     } catch (e) {
       _captureState = CaptureError('$e');
       notifyListeners();
-    } finally {
-      if (resumeStreamAfter && wasStreaming) {
-        await startStream();
-      }
     }
   }
 
   void resetCaptureState() {
     _captureState = const CaptureIdle();
     notifyListeners();
+  }
+
+  StreamSubscription<CameraImage>? _sub;
+  final _streamCtrl = StreamController<ImageData>.broadcast();
+
+  void _startListening(Stream<CameraImage> frames) {
+    _sub?.cancel();
+    _sub = frames.listen((CameraImage cameraImage) {
+      final imageData = ImageAdapter.fromCameraImage(cameraImage).data;
+      if (!_streamCtrl.isClosed) _streamCtrl.add(imageData);
+    });
+  }
+
+  void _stopSubscription() {
+    _sub?.cancel();
+    _sub = null;
   }
 
   Future<void> startStream() async {
@@ -125,7 +138,10 @@ class CameraProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await _cameraService.startStream();
-      _streamState = StreamRunning(_cameraService.frames);
+      _startListening(_cameraService.frames);
+
+      final imageDataStream = _streamCtrl.stream;
+      _streamState = StreamRunning(imageDataStream);
       notifyListeners();
     } catch (e) {
       _streamState = StreamError('$e');
@@ -135,6 +151,7 @@ class CameraProvider extends ChangeNotifier {
 
   Future<void> stopStream() async {
     try {
+      _stopSubscription();
       await _cameraService.stopStream();
       _streamState = const StreamIdle();
       notifyListeners();
@@ -146,6 +163,8 @@ class CameraProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _stopSubscription();
+    _streamCtrl.close();
     _cameraService.dispose();
     super.dispose();
   }

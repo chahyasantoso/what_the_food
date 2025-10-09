@@ -97,9 +97,9 @@ class _CameraViewBodyState extends State<_CameraViewBody>
   void _onStateChange() {
     final streamState = _provider.streamState;
     if (streamState is StreamRunning) {
-      _framesSub ??= streamState.frames.listen((frameImage) {
-        widget.onStream?.call(frameImage);
-      });
+      // _framesSub ??= streamState.frames.listen((frameImage) {
+      //   widget.onStream?.call(frameImage);
+      // });
     } else {
       _framesSub?.cancel();
       _framesSub = null;

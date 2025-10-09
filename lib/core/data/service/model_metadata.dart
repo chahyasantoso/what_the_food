@@ -1,8 +1,8 @@
-class ClassifierData {
+class ModelInfo {
   final int interpreterAddress;
   final List<String> labels;
 
-  ClassifierData({
+  ModelInfo({
     required this.interpreterAddress,
     required this.labels,
   });

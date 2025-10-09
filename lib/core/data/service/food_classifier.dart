@@ -1,18 +1,13 @@
 ﻿import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/classifier_service.dart';
+import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 
 class FoodClassifier {
-  static final modelPath = 'assets/mobilenet.tflite';
-  static final labelsPath = 'assets/labels.txt';
+  final FoodClassifierModel _model;
 
-  FoodClassifier({
-    required ClassifierService service,
-  }) : _service = service;
-
-  final ClassifierService _service;
+  FoodClassifier({required FoodClassifierModel model}) : _model = model;
 
   Future<List<ClassifierResult>> classify(ImageData imageData) async {
     final adapter = ImageAdapter.fromImageData(imageData);
@@ -20,16 +15,16 @@ class FoodClassifier {
 
     final input = _preprocess(image);
     final output = Uint8List(
-      _service.outputTensor.shape.reduce((a, b) => a * b),
+      _model.outputTensor.shape.reduce((a, b) => a * b),
     );
 
-    _service.interpreter.run(input, output);
+    _model.interpreter.run(input, output);
     return _postprocess(output);
   }
 
   Uint8List _preprocess(img.Image image) {
-    final height = _service.inputTensor.shape[1];
-    final width = _service.inputTensor.shape[2];
+    final height = _model.inputTensor.shape[1];
+    final width = _model.inputTensor.shape[2];
     final resized = img.copyResize(image, width: width, height: height);
 
     return resized.getBytes(order: img.ChannelOrder.rgb);
@@ -38,13 +33,13 @@ class FoodClassifier {
   List<ClassifierResult> _postprocess(
     Uint8List output,
   ) {
-    final tensor = _service.outputTensor;
+    final tensor = _model.outputTensor;
     final scale = tensor.params.scale;
     final zero = tensor.params.zeroPoint;
 
     final results = List<ClassifierResult>.generate(output.length, (i) {
       final score = (output[i] - zero) * scale;
-      return ClassifierResult(_service.labels[i], score);
+      return ClassifierResult(_model.labels[i], score);
     });
 
     results.removeWhere((res) => res.score == zero);
@@ -53,6 +48,6 @@ class FoodClassifier {
   }
 
   void dispose() {
-    _service.dispose();
+    _model.dispose();
   }
 }

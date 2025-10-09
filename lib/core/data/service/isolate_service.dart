@@ -4,16 +4,17 @@ import 'dart:isolate';
 import 'package:flutter/services.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 
-class IsolateService<I, O, T> {
-  final void Function(InitialMessage<T>) entry;
-
-  IsolateService({required this.entry});
+class IsolateService {
+  IsolateService();
 
   Isolate? _isolate;
   SendPort? _workerSend;
   ReceivePort? _exitRecv;
 
-  Future<void> init([T? initData]) async {
+  Future<void> init<T>(
+    void Function(InitialMessage<T>) entry, [
+    T? initData,
+  ]) async {
     if (_workerSend != null) return;
 
     final initRecv = ReceivePort();
@@ -43,7 +44,7 @@ class IsolateService<I, O, T> {
     });
   }
 
-  Future<O> send(I data) async {
+  Future<O> send<I, O>(I data) async {
     final workerSend = _workerSend;
     if (workerSend == null) throw StateError("No worker address");
 
@@ -74,7 +75,7 @@ class IsolateService<I, O, T> {
     _exitRecv = null;
   }
 
-  // helper buat build entry point isolate
+  // helper buat build entry point
   static void buildEntry<I, O>(
     SendPort initSend, {
     required FutureOr<O> Function(I) onMessage,
@@ -84,7 +85,7 @@ class IsolateService<I, O, T> {
     final recv = ReceivePort();
     initSend.send(recv.sendPort);
 
-    // listen message dari receiver
+    // listen message dari receiver,
     await for (final msg in recv) {
       switch (msg) {
         case RequestMessage<I>(:final data, :final requestSend):
