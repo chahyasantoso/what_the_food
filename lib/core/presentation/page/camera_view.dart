@@ -1,85 +1,49 @@
-import 'dart:async';
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/camera_service.dart';
-import 'package:what_the_food/core/presentation/state/capture_state.dart';
-import 'package:what_the_food/core/presentation/state/stream_state.dart';
+import 'package:what_the_food/core/presentation/provider/food_classifier_provider.dart';
 
 import '../provider/camera_provider.dart';
 import '../state/camera_state.dart';
 
-class CameraView extends StatelessWidget {
-  final void Function(CaptureState)? onCaptureState;
-  final void Function(StreamState)? onStreamState;
-  final void Function(CameraImage)? onStream;
-  final Widget? overlay;
-
+class CameraView extends StatefulWidget {
   const CameraView({
     super.key,
-    this.onCaptureState,
-    this.onStreamState,
-    this.onStream,
-    this.overlay,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CameraProvider(CameraService())..init(),
-      child: _CameraViewBody(
-        key: key,
-        onCaptureState: onCaptureState,
-        onStreamState: onStreamState,
-        onStream: onStream,
-        overlay: overlay,
-      ),
-    );
-  }
+  State<CameraView> createState() => CameraViewState();
 }
 
-class _CameraViewBody extends StatefulWidget {
-  final void Function(CaptureState)? onCaptureState;
-  final void Function(StreamState)? onStreamState;
-  final void Function(CameraImage)? onStream;
-  final Widget? overlay;
-
-  const _CameraViewBody({
-    super.key,
-    this.onCaptureState,
-    this.onStreamState,
-    this.onStream,
-    this.overlay,
-  });
-
-  @override
-  State<_CameraViewBody> createState() => _CameraViewBodyState();
-}
-
-class _CameraViewBodyState extends State<_CameraViewBody>
-    with WidgetsBindingObserver {
-  StreamSubscription<CameraImage>? _framesSub;
+class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   late CameraProvider _provider;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    context.read<CameraProvider>().addListener(_onStateChange);
+
+    _provider = context.read<CameraProvider>();
+    _provider.addListener(_onCameraReady);
+
+    Future.microtask(() async {
+      await _provider.startCamera();
+    });
   }
 
-  @override
-  void didChangeDependencies() {
-    _provider = context.read<CameraProvider>();
-    super.didChangeDependencies();
+  void _onCameraReady() {
+    if (_provider.state is CameraReady) {
+      _provider.startStream(
+        context.read<ClassifierProvider>().startLiveClassify,
+      );
+    }
   }
 
   @override
   void dispose() {
+    _provider.removeListener(_onCameraReady);
+    _provider.disposeAsync();
     WidgetsBinding.instance.removeObserver(this);
-    _provider.removeListener(_onStateChange);
-    _framesSub?.cancel();
     super.dispose();
   }
 
@@ -94,36 +58,30 @@ class _CameraViewBodyState extends State<_CameraViewBody>
     }
   }
 
-  void _onStateChange() {
-    final streamState = _provider.streamState;
-    if (streamState is StreamRunning) {
-      // _framesSub ??= streamState.frames.listen((frameImage) {
-      //   widget.onStream?.call(frameImage);
-      // });
-    } else {
-      _framesSub?.cancel();
-      _framesSub = null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<CameraProvider>(
       builder: (context, provider, child) {
         return Stack(
-          fit: StackFit.expand,
+          alignment: AlignmentGeometry.bottomCenter,
           children: [
             switch (provider.state) {
-              CameraInitial() => const Center(child: Text('Camera inactive')),
+              CameraInitial() => const Center(
+                child: Text('Stream paused'),
+              ),
               CameraLoading() => const Center(
                 child: CircularProgressIndicator(),
               ),
-              CameraError(:final message) => Center(child: Text(message)),
-              CameraReady(:final controller) => FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox.fromSize(
-                  size: controller.value.previewSize?.flipped,
-                  child: CameraPreview(controller),
+              CameraError(:final message) => Center(
+                child: Text(message),
+              ),
+              CameraReady(:final controller) => SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox.fromSize(
+                    size: controller.value.previewSize?.flipped,
+                    child: CameraPreview(controller),
+                  ),
                 ),
               ),
             },
@@ -131,7 +89,29 @@ class _CameraViewBodyState extends State<_CameraViewBody>
           ],
         );
       },
-      child: widget.overlay,
+      child: Align(
+        alignment: AlignmentGeometry.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.all(Radius.circular(20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: StreamBuilder(
+                stream: context.read<ClassifierProvider>().result,
+                builder: (context, snapshot) {
+                  final data = snapshot.data;
+                  if (data == null) return SizedBox();
+                  return Text(data);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

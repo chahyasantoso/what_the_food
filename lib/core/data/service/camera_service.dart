@@ -7,9 +7,6 @@ import 'package:permission_handler/permission_handler.dart';
 class CameraService {
   CameraController? _controller;
 
-  final _streamCtrl = StreamController<CameraImage>.broadcast();
-  Stream<CameraImage> get frames => _streamCtrl.stream;
-
   bool get isReady => _controller?.value.isInitialized == true;
   bool get isStreaming => _controller?.value.isStreamingImages == true;
 
@@ -60,28 +57,19 @@ class CameraService {
     return ctrl.takePicture();
   }
 
-  Future<void> startStream() async {
+  Future<void> startStream(void Function(CameraImage) onAvailable) async {
     final ctrl = _controller;
     if (ctrl == null || !ctrl.value.isInitialized) {
       throw StateError('Camera not ready to stream');
     }
     if (ctrl.value.isStreamingImages) return;
 
-    await ctrl.startImageStream((CameraImage cameraImage) {
-      if (!_streamCtrl.isClosed) {
-        _streamCtrl.add(cameraImage);
-      }
-    });
+    await ctrl.startImageStream(onAvailable);
   }
 
   Future<void> stopStream() async {
     final ctrl = _controller;
     if (ctrl == null || !ctrl.value.isStreamingImages) return;
     await ctrl.stopImageStream();
-  }
-
-  Future<void> dispose() async {
-    await stop();
-    await _streamCtrl.close();
   }
 }

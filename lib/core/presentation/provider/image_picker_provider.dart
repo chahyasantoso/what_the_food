@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:what_the_food/core/data/service/image_service.dart';
+import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/presentation/state/image_state.dart';
 
-class MyImageProvider extends ChangeNotifier {
-  final ImageService _imageService;
-  MyImageProvider(this._imageService);
+class ImagePickerProvider extends ChangeNotifier {
+  final ImagePickerService _pickerService;
+  ImagePickerProvider(this._pickerService);
 
   ImageState _state = const ImageInitial();
   ImageState get state => _state;
@@ -17,7 +17,7 @@ class MyImageProvider extends ChangeNotifier {
     _state = const ImageLoading();
     notifyListeners();
     try {
-      final XFile? file = await _imageService.pickFromCamera();
+      final file = await _pickerService.pickFromCamera();
       if (file != null) {
         _imageFile = file;
         _state = ImageSuccess(file);
@@ -35,7 +35,7 @@ class MyImageProvider extends ChangeNotifier {
     _state = const ImageLoading();
     notifyListeners();
     try {
-      final XFile? file = await _imageService.pickFromGallery();
+      final file = await _pickerService.pickFromGallery();
       if (file != null) {
         _imageFile = file;
         _state = ImageSuccess(file);
@@ -55,13 +55,10 @@ class MyImageProvider extends ChangeNotifier {
     _state = const ImageLoading();
     notifyListeners();
     try {
-      final croppedFile = await _imageService.cropImage(_imageFile!);
-      if (croppedFile != null) {
-        _imageFile = XFile(croppedFile.path);
-        if (_imageFile == null) {
-          throw StateError('Cropped file is null');
-        }
-        _state = ImageSuccess(_imageFile!);
+      final file = await _pickerService.cropImage(_imageFile!);
+      if (file != null) {
+        _imageFile = file;
+        _state = ImageSuccess(file);
       } else {
         _state = const ImageCancelled();
       }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:what_the_food/core/data/service/camera_service.dart';
-import 'package:what_the_food/core/data/service/image_adapter.dart';
 
 import '../state/camera_state.dart';
 import '../state/capture_state.dart';
@@ -31,13 +30,12 @@ class CameraProvider extends ChangeNotifier {
 
     final isPermissionGranted = await _cameraService.ensurePermission();
     if (!isPermissionGranted) {
-      _state = const CameraError("Permission denied");
+      _state = const CameraError("Give permission to use camera");
       notifyListeners();
       return;
     }
 
     _cameras = await _cameraService.listCameras();
-    await startCamera();
   }
 
   Future<void> startCamera() async {
@@ -93,7 +91,7 @@ class CameraProvider extends ChangeNotifier {
   }
 
   Future<void> capture() async {
-    if (!_cameraService.isReady) return;
+    if (_state is! CameraReady || !_cameraService.isReady) return;
     if (_captureState is CaptureInProgress) return;
     if (_cameraService.isStreaming) await stopStream();
 
@@ -114,34 +112,15 @@ class CameraProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  StreamSubscription<CameraImage>? _sub;
-  final _streamCtrl = StreamController<ImageData>.broadcast();
-
-  void _startListening(Stream<CameraImage> frames) {
-    _sub?.cancel();
-    _sub = frames.listen((CameraImage cameraImage) {
-      final imageData = ImageAdapter.fromCameraImage(cameraImage).data;
-      if (!_streamCtrl.isClosed) _streamCtrl.add(imageData);
-    });
-  }
-
-  void _stopSubscription() {
-    _sub?.cancel();
-    _sub = null;
-  }
-
-  Future<void> startStream() async {
-    if (!_cameraService.isReady) return;
-    if (_cameraService.isStreaming) return;
+  Future<void> startStream(void Function(CameraImage) onAvailable) async {
+    if (_state is! CameraReady || !_cameraService.isReady) return;
+    if (_streamState is StreamStarting || _cameraService.isStreaming) return;
 
     _streamState = const StreamStarting();
     notifyListeners();
     try {
-      await _cameraService.startStream();
-      _startListening(_cameraService.frames);
-
-      final imageDataStream = _streamCtrl.stream;
-      _streamState = StreamRunning(imageDataStream);
+      await _cameraService.startStream(onAvailable);
+      _streamState = const StreamRunning();
       notifyListeners();
     } catch (e) {
       _streamState = StreamError('$e');
@@ -151,7 +130,6 @@ class CameraProvider extends ChangeNotifier {
 
   Future<void> stopStream() async {
     try {
-      _stopSubscription();
       await _cameraService.stopStream();
       _streamState = const StreamIdle();
       notifyListeners();
@@ -161,11 +139,20 @@ class CameraProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> disposeAsync() async {
+    try {
+      await _cameraService.stop();
+      _state = const CameraInitial();
+    } catch (e) {
+      _state = CameraError('Stop failed: $e');
+    }
+    _captureState = const CaptureIdle();
+    _streamState = const StreamIdle();
+  }
+
   @override
   void dispose() {
-    _stopSubscription();
-    _streamCtrl.close();
-    _cameraService.dispose();
+    disposeAsync();
     super.dispose();
   }
 }

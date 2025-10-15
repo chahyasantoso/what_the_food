@@ -8,6 +8,11 @@ sealed class ImageData {
   const ImageData();
 }
 
+final class EncodedImageData extends ImageData {
+  final TransferableTypedData data;
+  const EncodedImageData(this.data);
+}
+
 final class RawImageData extends ImageData {
   final int width;
   final int height;
@@ -21,11 +26,6 @@ class ImagePlane {
   final int bytesPerRow;
   final int? bytesPerPixel;
   const ImagePlane(this.data, this.bytesPerRow, this.bytesPerPixel);
-}
-
-final class EncodedImageData extends ImageData {
-  final TransferableTypedData data;
-  const EncodedImageData(this.data);
 }
 
 class ImageAdapter {

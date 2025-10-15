@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:what_the_food/core/data/service/camera_service.dart';
 import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
 import 'package:what_the_food/core/data/service/food_classifier_model.dart';
-import 'package:what_the_food/core/data/service/image_service.dart';
+import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/presentation/page/camera_page.dart';
+import 'package:what_the_food/core/presentation/page/classifier_page.dart';
+import 'package:what_the_food/core/presentation/provider/camera_provider.dart';
 import 'package:what_the_food/core/presentation/provider/food_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/my_image_provider.dart';
+import 'package:what_the_food/core/presentation/provider/image_picker_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,9 +19,9 @@ void main() async {
     MultiProvider(
       providers: [
         Provider(
-          create: (_) => ImageService(),
+          create: (_) => ImagePickerService(),
         ),
-        Provider.value(
+        Provider<FoodClassifierModel>.value(
           value: model,
         ),
         Provider(
@@ -31,14 +33,19 @@ void main() async {
             isolateService: context.read<IsolateService>(),
           )..init(),
         ),
+
         ChangeNotifierProvider(
-          create: (context) => FoodClassifierProvider(
-            context.read<FoodClassifierIsolate>(),
+          create: (context) => ImagePickerProvider(
+            context.read<ImagePickerService>(),
           ),
         ),
         ChangeNotifierProvider(
-          create: (context) => MyImageProvider(
-            context.read<ImageService>(),
+          create: (_) => CameraProvider(CameraService())..init(),
+          lazy: false,
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ClassifierProvider(
+            context.read<FoodClassifierIsolate>(),
           ),
         ),
       ],
@@ -55,9 +62,20 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.light,
+        ),
       ),
-      home: CameraPage(),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
+      ),
+      themeMode: ThemeMode.light,
+
+      home: ClassifierPage(),
     );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
-class ImageService {
+class ImagePickerService {
   final ImagePicker _picker = ImagePicker();
   final ImageCropper _cropper = ImageCropper();
 
@@ -23,7 +23,7 @@ class ImageService {
     }
   }
 
-  Future<CroppedFile?> cropImage(XFile imageFile) async {
+  Future<XFile?> cropImage(XFile imageFile) async {
     try {
       final croppedFile = await _cropper.cropImage(
         sourcePath: imageFile.path,
@@ -48,7 +48,9 @@ class ImageService {
           ),
         ],
       );
-      return croppedFile;
+      if (croppedFile == null) return null;
+
+      return XFile(croppedFile.path);
     } catch (e) {
       throw StateError('Error cropping image: $e');
     }
