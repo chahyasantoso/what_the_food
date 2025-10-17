@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class DetailPage extends StatelessWidget {
-  final String foodQuery;
-  const DetailPage({super.key, required this.foodQuery});
+  final String query;
+  const DetailPage({super.key, required this.query});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +13,7 @@ class DetailPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Details for: $foodQuery',
+            'Details for: $query',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           SizedBox(height: 20),
@@ -21,7 +21,7 @@ class DetailPage extends StatelessWidget {
           for (int i = 0; i < 50; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
-              child: Text('Item $i detail for $foodQuery'),
+              child: Text('Item $i detail for $query'),
             ),
         ],
       ),

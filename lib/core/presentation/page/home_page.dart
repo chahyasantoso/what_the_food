@@ -145,7 +145,7 @@ class ClassifierDetail extends StatelessWidget {
                 child: ListView(
                   controller: scrollController,
                   children: [
-                    DetailPage(foodQuery: query),
+                    DetailPage(query: query),
                   ],
                 ),
               ),

@@ -169,6 +169,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.9.3+4"
+  firebase_core:
+    dependency: "direct main"
+    description:
+      name: firebase_core
+      sha256: "132e1c311bc41e7d387b575df0aacdf24efbf4930365eb61042be5bde3978f03"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.2.0"
+  firebase_core_platform_interface:
+    dependency: transitive
+    description:
+      name: firebase_core_platform_interface
+      sha256: cccb4f572325dc14904c02fcc7db6323ad62ba02536833dddb5c02cac7341c64
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.0.2"
+  firebase_core_web:
+    dependency: transitive
+    description:
+      name: firebase_core_web
+      sha256: ecde2def458292404a4fcd3731ee4992fd631a0ec359d2d67c33baa8da5ec8ae
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.2.0"
+  firebase_ml_model_downloader:
+    dependency: "direct main"
+    description:
+      name: firebase_ml_model_downloader
+      sha256: b22f4bb75677cb0662d6ccfb60268dd86736c975112879b64d0100dc76962a6c
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.0+3"
+  firebase_ml_model_downloader_platform_interface:
+    dependency: transitive
+    description:
+      name: firebase_ml_model_downloader_platform_interface
+      sha256: "7d3e24634e37b0cd76ccb6204a1d51b0efe1df0031f9e976903ba3b5d59ba7c8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.5+14"
   flutter:
     dependency: "direct main"
     description: flutter

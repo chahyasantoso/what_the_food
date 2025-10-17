@@ -1,13 +1,13 @@
 ﻿import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
+import 'package:what_the_food/core/data/service/classifier_model.dart';
 import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 
 class FoodClassifier {
-  final FoodClassifierModel _model;
+  final ClassifierModel _model;
 
-  FoodClassifier({required FoodClassifierModel model}) : _model = model;
+  FoodClassifier({required ClassifierModel model}) : _model = model;
 
   Future<List<ClassifierResult>> classify(ImageData imageData) async {
     final adapter = ImageAdapter.fromImageData(imageData);

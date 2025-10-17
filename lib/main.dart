@@ -1,19 +1,32 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:what_the_food/core/data/service/camera_service.dart';
+import 'package:what_the_food/core/data/service/classifier_model.dart';
 import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
-import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
 import 'package:what_the_food/core/presentation/page/home_page.dart';
 import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
 import 'package:what_the_food/core/presentation/provider/gallery_classifier_provider.dart';
 import 'package:what_the_food/core/presentation/provider/home_page_provider.dart';
+import 'package:what_the_food/firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final model = await FoodClassifierModel.fromAsset();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  //final String modelPath = 'assets/mobilenet.tflite';
+  final String modelName = 'vision-classifier-food-v1';
+  final String labelsPath = 'assets/labels.txt';
+
+  final foodModel = await ClassifierModel.fromFirebase(
+    modelName: modelName,
+    labelPath: labelsPath,
+  );
 
   runApp(
     MultiProvider(
@@ -21,15 +34,15 @@ void main() async {
         Provider(
           create: (_) => ImagePickerService(),
         ),
-        Provider<FoodClassifierModel>.value(
-          value: model,
+        Provider<ClassifierModel>.value(
+          value: foodModel,
         ),
         Provider(
           create: (context) => IsolateService(),
         ),
         Provider(
           create: (context) => FoodClassifierIsolate(
-            model: context.read<FoodClassifierModel>(),
+            model: context.read<ClassifierModel>(),
             isolateService: context.read<IsolateService>(),
           )..init(),
         ),

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "230810016153",
+    "project_id": "what-the-food-ml",
+    "storage_bucket": "what-the-food-ml.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230810016153:android:b4ab40c9a90792aa7e9b08",
+        "android_client_info": {
+          "package_name": "com.example.what_the_food"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWQt5puukY-_KhsrnAEOYGH4nV1SA9-UM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

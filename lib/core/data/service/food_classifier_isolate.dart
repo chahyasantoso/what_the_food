@@ -1,17 +1,17 @@
+import 'package:what_the_food/core/data/service/classifier_model.dart';
 import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/food_classifier.dart';
-import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/data/service/isolate_message.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/data/service/model_metadata.dart';
+import 'package:what_the_food/core/data/service/model_info.dart';
 
 class FoodClassifierIsolate {
-  final FoodClassifierModel _model;
+  final ClassifierModel _model;
   final IsolateService _isolateService;
 
   FoodClassifierIsolate({
-    required FoodClassifierModel model,
+    required ClassifierModel model,
     required IsolateService isolateService,
   }) : _model = model,
        _isolateService = isolateService;
@@ -33,15 +33,15 @@ class FoodClassifierIsolate {
   static void _entry(InitialMessage<ModelInfo> init) async {
     IsolateService.initToken(init.token);
 
-    final metadata = init.data;
-    if (metadata == null) throw ('Init failed, no metadata');
+    final modelInfo = init.data;
+    if (modelInfo == null) throw ('Init failed, no metadata');
 
-    final model = FoodClassifierModel.fromMetadata(metadata);
-    final foodClassification = FoodClassifier(model: model);
+    final foodModel = ClassifierModel.fromModelInfo(modelInfo);
+    final foodClassifier = FoodClassifier(model: foodModel);
 
     IsolateService.buildEntry<ImageData, List<ClassifierResult>>(
       init.initSend,
-      onMessage: foodClassification.classify,
+      onMessage: foodClassifier.classify,
     );
   }
 }
