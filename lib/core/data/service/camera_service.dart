@@ -72,4 +72,16 @@ class CameraService {
     if (ctrl == null || !ctrl.value.isStreamingImages) return;
     await ctrl.stopImageStream();
   }
+
+  Future<void> pausePreview() async {
+    final ctrl = _controller;
+    if (ctrl == null) return;
+    await ctrl.pausePreview();
+  }
+
+  Future<void> resumePreview() async {
+    final ctrl = _controller;
+    if (ctrl == null) return;
+    await ctrl.resumePreview();
+  }
 }

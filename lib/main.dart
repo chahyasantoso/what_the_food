@@ -5,10 +5,10 @@ import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
 import 'package:what_the_food/core/data/service/food_classifier_model.dart';
 import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/presentation/page/classifier_page.dart';
-import 'package:what_the_food/core/presentation/provider/camera_provider.dart';
-import 'package:what_the_food/core/presentation/provider/food_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/image_picker_provider.dart';
+import 'package:what_the_food/core/presentation/page/home_page.dart';
+import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
+import 'package:what_the_food/core/presentation/provider/gallery_classifier_provider.dart';
+import 'package:what_the_food/core/presentation/provider/home_page_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,18 +35,23 @@ void main() async {
         ),
 
         ChangeNotifierProvider(
-          create: (context) => ImagePickerProvider(
+          create: (context) => GalleryClassifierProvider(
             context.read<ImagePickerService>(),
+            context.read<FoodClassifierIsolate>(),
           ),
         ),
+        Provider(
+          create: (_) => CameraService(),
+        ),
         ChangeNotifierProvider(
-          create: (_) => CameraProvider(CameraService())..init(),
+          create: (context) => CameraClassifierProvider(
+            context.read<CameraService>(),
+            context.read<FoodClassifierIsolate>(),
+          )..init(),
           lazy: false,
         ),
         ChangeNotifierProvider(
-          create: (context) => ClassifierProvider(
-            context.read<FoodClassifierIsolate>(),
-          ),
+          create: (context) => HomePageProvider(),
         ),
       ],
       child: const MyApp(),
@@ -75,7 +80,7 @@ class MyApp extends StatelessWidget {
       ),
       themeMode: ThemeMode.light,
 
-      home: ClassifierPage(),
+      home: HomePage(),
     );
   }
 }
