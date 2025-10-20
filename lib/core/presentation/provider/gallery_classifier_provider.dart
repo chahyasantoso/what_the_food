@@ -1,4 +1,5 @@
 import 'package:image_picker/image_picker.dart';
+import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
@@ -9,8 +10,8 @@ class GalleryClassifierProvider extends ClassifierNotifier {
 
   GalleryClassifierProvider(this._pickerService, super.foodClassifier);
 
-  XFile? _imageFile;
-  XFile? get imageFile => _imageFile;
+  XFile? _source;
+  XFile? get source => _source;
 
   PickerState _pickerState = const PickerInitial();
   PickerState get pickerState => _pickerState;
@@ -19,8 +20,12 @@ class GalleryClassifierProvider extends ClassifierNotifier {
   @override
   ClassifyState get classifyState => _classifyState;
 
+  ClassifierResult? _topResult;
   @override
-  bool get isReady => _imageFile != null;
+  ClassifierResult? get topResult => _topResult;
+
+  @override
+  bool get isReady => _source != null;
 
   Future<void> pickFromCamera() async {
     _pickerState = const PickerLoading();
@@ -28,7 +33,7 @@ class GalleryClassifierProvider extends ClassifierNotifier {
     try {
       final file = await _pickerService.pickFromCamera();
       if (file != null) {
-        _imageFile = file;
+        _source = file;
         _pickerState = PickerSuccess(file);
       } else {
         _pickerState = const PickerCancelled();
@@ -46,7 +51,7 @@ class GalleryClassifierProvider extends ClassifierNotifier {
     try {
       final file = await _pickerService.pickFromGallery();
       if (file != null) {
-        _imageFile = file;
+        _source = file;
         _pickerState = PickerSuccess(file);
       } else {
         _pickerState = const PickerCancelled();
@@ -59,14 +64,14 @@ class GalleryClassifierProvider extends ClassifierNotifier {
   }
 
   Future<void> cropImage() async {
-    if (_imageFile == null) return;
+    if (_source == null) return;
 
     _pickerState = const PickerLoading();
     notifyListeners();
     try {
-      final file = await _pickerService.cropImage(_imageFile!);
+      final file = await _pickerService.cropImage(_source!);
       if (file != null) {
-        _imageFile = file;
+        _source = file;
         _pickerState = PickerSuccess(file);
       } else {
         _pickerState = const PickerCancelled();
@@ -80,7 +85,7 @@ class GalleryClassifierProvider extends ClassifierNotifier {
 
   @override
   Future<void> classify() async {
-    final imageFile = _imageFile;
+    final imageFile = _source;
     if (imageFile == null) return;
 
     _classifyState = ClassifyRunning();
@@ -89,11 +94,11 @@ class GalleryClassifierProvider extends ClassifierNotifier {
     try {
       final adapter = await ImageAdapter.fromXFile(imageFile);
       final imageData = adapter.data;
-
       final result = await foodClassifier.classify(imageData);
-      final label = result[0].label;
 
-      _classifyState = ClassifySuccess(label);
+      _classifyState = ClassifySuccess(imageFile, result);
+      _topResult = result.isEmpty ? null : result.first;
+
       notifyListeners();
     } catch (e) {
       _classifyState = ClassifyError(e.toString());

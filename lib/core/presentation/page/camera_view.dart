@@ -6,9 +6,7 @@ import '../provider/camera_classifier_provider.dart';
 import '../state/camera_state.dart';
 
 class CameraView extends StatefulWidget {
-  const CameraView({
-    super.key,
-  });
+  const CameraView({super.key});
 
   @override
   State<CameraView> createState() => CameraViewState();
@@ -57,14 +55,8 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           CameraError(:final message) => Center(
             child: Text(message),
           ),
-          CameraReady(:final controller) => SizedBox.expand(
-            child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox.fromSize(
-                size: controller.value.previewSize?.flipped,
-                child: CameraPreview(controller),
-              ),
-            ),
+          CameraReady(:final controller) => Center(
+            child: CameraPreview(controller),
           ),
         };
       },
@@ -86,7 +78,7 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
             builder: (context, snapshot) {
               final data = snapshot.data;
               if (data == null) return SizedBox();
-              return Text(data);
+              return Text('${data.label} - ${data.score}');
             },
           ),
         ),

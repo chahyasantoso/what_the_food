@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:camera/camera.dart';
-import 'package:flutter/foundation.dart';
 import 'package:what_the_food/core/data/service/camera_service.dart';
+import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
 
@@ -23,6 +23,10 @@ class CameraClassifierProvider extends ClassifierNotifier {
   ClassifyState _classifyState = ClassifyInitial();
   @override
   ClassifyState get classifyState => _classifyState;
+
+  ClassifierResult? _topResult;
+  @override
+  ClassifierResult? get topResult => _topResult;
 
   @override
   bool get isReady => _state is CameraReady && _streamState is StreamRunning;
@@ -82,8 +86,8 @@ class CameraClassifierProvider extends ClassifierNotifier {
     }
   }
 
-  final _streamController = StreamController<String>.broadcast();
-  Stream<String> get resultStream => _streamController.stream;
+  final _streamController = StreamController<ClassifierResult?>.broadcast();
+  Stream<ClassifierResult?> get resultStream => _streamController.stream;
 
   bool _isBusy = false;
   Future<void> _classifyCameraImage(CameraImage cameraImage) async {
@@ -93,10 +97,9 @@ class CameraClassifierProvider extends ClassifierNotifier {
     try {
       final adapter = ImageAdapter.fromCameraImage(cameraImage);
       final result = await foodClassifier.classify(adapter.data);
-      final label = result[0].label;
-
-      if (!_streamController.isClosed) _streamController.add(label);
-      debugPrint('Doing classify in stream $label ');
+      _topResult = result.first;
+      if (!_streamController.isClosed) _streamController.add(_topResult);
+      //debugPrint('Doing classify in stream $label ');
     } catch (e) {
       if (!_streamController.isClosed) _streamController.addError(e.toString());
     }
@@ -141,15 +144,15 @@ class CameraClassifierProvider extends ClassifierNotifier {
 
     try {
       await stopStream();
-      final imageFile = await _cameraService.capture();
+      final source = await _cameraService.capture();
 
-      final adapter = await ImageAdapter.fromXFile(imageFile);
+      final adapter = await ImageAdapter.fromXFile(source);
       final imageData = adapter.data;
-
       final result = await foodClassifier.classify(imageData);
-      final label = result[0].label;
 
-      _classifyState = ClassifySuccess(label);
+      _classifyState = ClassifySuccess(source, result);
+      _topResult = result.isEmpty ? null : result.first;
+
       notifyListeners();
     } catch (e) {
       _classifyState = ClassifyError(e.toString());

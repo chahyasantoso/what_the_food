@@ -1,5 +1,8 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
+import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/presentation/page/camera_view.dart';
 import 'package:what_the_food/core/presentation/page/detail_page.dart';
 import 'package:what_the_food/core/presentation/page/gallery_view.dart';
@@ -50,6 +53,13 @@ class _HomeViewState extends State<HomeView> {
                 ? AlignmentGeometry.centerRight
                 : AlignmentGeometry.bottomCenter,
             children: [
+              SizedBox.expand(
+                child: Lottie.asset(
+                  'assets/gradient_5.json',
+                  fit: BoxFit.cover,
+                  repeat: true,
+                ),
+              ),
               ClassifierView(
                 isWide: isWide,
                 child: homeProvider.liveStreamEnabled
@@ -83,7 +93,6 @@ class _HomeViewState extends State<HomeView> {
 
     final classifyState = classifierProvider.classifyState;
     if (classifyState is ClassifySuccess) {
-      final result = classifyState.result;
       // await Navigator.of(context).push(
       //   MaterialPageRoute(
       //     builder: (context) => DetailPage(foodQuery: result),
@@ -94,7 +103,10 @@ class _HomeViewState extends State<HomeView> {
         context: context,
         isScrollControlled: true,
         builder: (context) {
-          return ClassifierDetail(query: result);
+          return ClassifierDetail(
+            source: classifyState.source,
+            classifierResult: classifyState.result.first,
+          );
         },
       );
 
@@ -110,13 +122,18 @@ class _HomeViewState extends State<HomeView> {
 }
 
 class ClassifierDetail extends StatelessWidget {
-  final String query;
-  const ClassifierDetail({super.key, required this.query});
+  final XFile source;
+  final ClassifierResult classifierResult;
+  const ClassifierDetail({
+    super.key,
+    required this.source,
+    required this.classifierResult,
+  });
 
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      initialChildSize: 0.4,
+      initialChildSize: 0.9,
       minChildSize: 0.25,
       maxChildSize: 0.9,
       expand: false,
@@ -129,7 +146,7 @@ class ClassifierDetail extends StatelessWidget {
             ),
           ),
           child: Column(
-            children: <Widget>[
+            children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10.0),
                 child: Container(
@@ -142,11 +159,9 @@ class ClassifierDetail extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: ListView(
-                  controller: scrollController,
-                  children: [
-                    DetailPage(query: query),
-                  ],
+                child: DetailPage(
+                  source: source,
+                  classifierResult: classifierResult,
                 ),
               ),
             ],
@@ -178,7 +193,7 @@ class ClassifierView extends StatelessWidget {
         borderRadius: BorderRadiusGeometry.all(Radius.circular(20)),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: ColorScheme.of(context).outlineVariant,
+            color: ColorScheme.of(context).shadow.withAlpha(50),
           ),
           child: child,
         ),

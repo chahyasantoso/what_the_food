@@ -9,7 +9,10 @@ class FoodClassifier {
 
   FoodClassifier({required ClassifierModel model}) : _model = model;
 
-  Future<List<ClassifierResult>> classify(ImageData imageData) async {
+  Future<List<ClassifierResult>> classify(
+    ImageData imageData, {
+    bool isTop3 = false,
+  }) async {
     final adapter = ImageAdapter.fromImageData(imageData);
     final image = adapter.toImage();
 
@@ -19,7 +22,7 @@ class FoodClassifier {
     );
 
     _model.interpreter.run(input, output);
-    return _postprocess(output);
+    return _postprocess(output, isTop3: isTop3);
   }
 
   Uint8List _preprocess(img.Image image) {
@@ -30,9 +33,7 @@ class FoodClassifier {
     return resized.getBytes(order: img.ChannelOrder.rgb);
   }
 
-  List<ClassifierResult> _postprocess(
-    Uint8List output,
-  ) {
+  List<ClassifierResult> _postprocess(Uint8List output, {bool isTop3 = false}) {
     final tensor = _model.outputTensor;
     final scale = tensor.params.scale;
     final zero = tensor.params.zeroPoint;
@@ -44,6 +45,10 @@ class FoodClassifier {
 
     results.removeWhere((res) => res.score == zero);
     results.sort((a, b) => b.score.compareTo(a.score));
+
+    if (isTop3) {
+      return results.take(3).toList();
+    }
     return results;
   }
 

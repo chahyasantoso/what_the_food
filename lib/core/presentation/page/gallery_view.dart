@@ -16,7 +16,7 @@ class _GalleryViewState extends State<GalleryView> {
   Widget _buildImage() {
     return Consumer<GalleryClassifierProvider>(
       builder: (context, provider, child) {
-        final imageFile = provider.imageFile;
+        final imageFile = provider.source;
         if (imageFile == null) {
           return Center(child: Text("Please select image using buttons below"));
         }
@@ -47,7 +47,7 @@ class _GalleryViewState extends State<GalleryView> {
             icon: const Icon(Icons.camera_alt_outlined),
           ),
           IconButton.filledTonal(
-            onPressed: galleryProvider.imageFile == null
+            onPressed: galleryProvider.source == null
                 ? null
                 : galleryProvider.cropImage,
             icon: const Icon(Icons.crop_free),
