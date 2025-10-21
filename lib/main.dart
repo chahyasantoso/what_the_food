@@ -1,12 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:what_the_food/core/data/service/api_service_http.dart';
 import 'package:what_the_food/core/data/service/camera_service.dart';
 import 'package:what_the_food/core/data/service/classifier_model.dart';
 import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/core/data/service/gemini_service.dart';
 import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/data/service/mealdb_api_service.dart';
 import 'package:what_the_food/core/presentation/page/home_page.dart';
 import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
 import 'package:what_the_food/core/presentation/provider/detail_provider.dart';
@@ -21,6 +22,13 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // TODO:
+  // perbaiki classifier result. buat threshold, minimal 50%
+  // bikin model loading provider, supaya loading model bisa ada indikator nya, terus kalo error
+  // fallback ke local model.
+  // perbaiki directory
+  // bikin setting page untuk turn on/off background
 
   final String modelPath = 'assets/mobilenet.tflite';
   final String modelName = 'vision-classifier-food-v1';
@@ -71,7 +79,8 @@ void main() async {
         ),
 
         ChangeNotifierProvider(
-          create: (context) => DetailProvider(ApiServiceHttp()),
+          create: (context) =>
+              DetailProvider(ApiServiceHttp(), GeminiService()),
         ),
       ],
       child: const MyApp(),

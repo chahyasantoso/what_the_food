@@ -22,7 +22,9 @@ class FoodClassifier {
     );
 
     _model.interpreter.run(input, output);
-    return _postprocess(output, isTop3: isTop3);
+
+    final result = _postprocess(output);
+    return isTop3 ? result.take(3).toList() : result;
   }
 
   Uint8List _preprocess(img.Image image) {
@@ -33,7 +35,7 @@ class FoodClassifier {
     return resized.getBytes(order: img.ChannelOrder.rgb);
   }
 
-  List<ClassifierResult> _postprocess(Uint8List output, {bool isTop3 = false}) {
+  List<ClassifierResult> _postprocess(Uint8List output) {
     final tensor = _model.outputTensor;
     final scale = tensor.params.scale;
     final zero = tensor.params.zeroPoint;
@@ -46,9 +48,6 @@ class FoodClassifier {
     results.removeWhere((res) => res.score == zero);
     results.sort((a, b) => b.score.compareTo(a.score));
 
-    if (isTop3) {
-      return results.take(3).toList();
-    }
     return results;
   }
 

@@ -55,7 +55,7 @@ class _HomeViewState extends State<HomeView> {
             children: [
               SizedBox.expand(
                 child: Lottie.asset(
-                  'assets/gradient_5.json',
+                  'assets/gradient_6.json',
                   fit: BoxFit.cover,
                   repeat: true,
                 ),

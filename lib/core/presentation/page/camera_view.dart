@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:what_the_food/core/presentation/page/classifier_result_widget.dart';
 
 import '../provider/camera_classifier_provider.dart';
 import '../state/camera_state.dart';
@@ -66,22 +67,16 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
   Widget _buildResult() {
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: StreamBuilder(
-            stream: context.read<CameraClassifierProvider>().resultStream,
-            builder: (context, snapshot) {
-              final data = snapshot.data;
-              if (data == null) return SizedBox();
-              return Text('${data.label} - ${data.score}');
-            },
-          ),
-        ),
+      child: StreamBuilder(
+        stream: context.read<CameraClassifierProvider>().resultStream,
+        builder: (context, snapshot) {
+          final data = snapshot.data;
+          if (data == null) return SizedBox();
+          return ClassifierResultWidget(
+            result: data,
+            mainAxisAlignment: MainAxisAlignment.center,
+          );
+        },
       ),
     );
   }

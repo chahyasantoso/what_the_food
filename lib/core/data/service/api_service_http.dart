@@ -34,7 +34,6 @@ class SearchMealResponse {
   });
 
   factory SearchMealResponse.fromJson(Map<String, dynamic> json) {
-    debugPrint('Json $json');
     final meals = json["meals"];
     if (meals == null) return SearchMealResponse(meals: []);
 
