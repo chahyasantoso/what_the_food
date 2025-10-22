@@ -26,7 +26,7 @@ class _DetailPageState extends State<DetailPage> {
   @override
   void initState() {
     super.initState();
-    final provider = context.read<DetailProvider>();
+    final provider = context.read<DetailProvider>()..resetState();
     Future.microtask(() {
       provider.searchMeal(widget.classifierResult.label);
     });
@@ -44,8 +44,8 @@ class _DetailPageState extends State<DetailPage> {
             flexibleSpace: FlexibleSpaceBar(
               expandedTitleScale: 1,
               title: ClassifierResultWidget(
-                result: widget.classifierResult,
-                mainAxisAlignment: MainAxisAlignment.end,
+                alignment: Alignment.bottomRight,
+                result: [widget.classifierResult],
               ),
               titlePadding: EdgeInsets.all(4),
               background: Image.file(
@@ -56,9 +56,10 @@ class _DetailPageState extends State<DetailPage> {
           ),
         ];
       },
-      body: Consumer<DetailProvider>(
-        builder: (context, provider, child) {
-          return switch (provider.detailState) {
+      body: Selector<DetailProvider, MealState>(
+        selector: (context, provider) => provider.mealState,
+        builder: (context, mealState, child) {
+          return switch (mealState) {
             MealLoading() => Center(
               child: CircularProgressIndicator(),
             ),
@@ -70,6 +71,7 @@ class _DetailPageState extends State<DetailPage> {
                   : PageView.builder(
                       itemCount: meals.length,
                       itemBuilder: (context, index) {
+                        debugPrint('Pageview builder $index');
                         return MealWidget(meal: meals[index]);
                       },
                     ),

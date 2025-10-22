@@ -4,27 +4,33 @@ import 'package:what_the_food/core/data/service/classifier_model.dart';
 import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 
+class ClassifierConfig {
+  final double threshold;
+  final int topN;
+
+  ClassifierConfig({
+    this.threshold = 0.5,
+    this.topN = 1,
+  });
+}
+
 class FoodClassifier {
   final ClassifierModel _model;
-
   FoodClassifier({required ClassifierModel model}) : _model = model;
 
-  Future<List<ClassifierResult>> classify(
-    ImageData imageData, {
-    bool isTop3 = false,
-  }) async {
-    final adapter = ImageAdapter.fromImageData(imageData);
+  ClassifierConfig config = ClassifierConfig();
+
+  Future<List<ClassifierResult>> classify(ImageData imageData) async {
+    final adapter = ImageAdapter(imageData: imageData);
     final image = adapter.toImage();
 
     final input = _preprocess(image);
     final output = Uint8List(
       _model.outputTensor.shape.reduce((a, b) => a * b),
     );
-
     _model.interpreter.run(input, output);
 
-    final result = _postprocess(output);
-    return isTop3 ? result.take(3).toList() : result;
+    return _postprocess(output);
   }
 
   Uint8List _preprocess(img.Image image) {
@@ -45,10 +51,10 @@ class FoodClassifier {
       return ClassifierResult(_model.labels[i], score);
     });
 
-    results.removeWhere((res) => res.score == zero);
+    results.removeWhere((res) => res.score < config.threshold);
     results.sort((a, b) => b.score.compareTo(a.score));
 
-    return results;
+    return config.topN > 0 ? results.take(config.topN).toList() : results;
   }
 
   void dispose() {

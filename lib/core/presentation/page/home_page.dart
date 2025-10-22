@@ -58,6 +58,7 @@ class _HomeViewState extends State<HomeView> {
                   'assets/gradient_6.json',
                   fit: BoxFit.cover,
                   repeat: true,
+                  //animate: false,
                 ),
               ),
               ClassifierView(
@@ -91,40 +92,46 @@ class _HomeViewState extends State<HomeView> {
     await classifierProvider.classify();
     if (!mounted) return;
 
-    final classifyState = classifierProvider.classifyState;
-    if (classifyState is ClassifySuccess) {
-      // await Navigator.of(context).push(
-      //   MaterialPageRoute(
-      //     builder: (context) => DetailPage(foodQuery: result),
-      //   ),
-      // );
-
-      await showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) {
-          return ClassifierDetail(
-            source: classifyState.source,
-            classifierResult: classifyState.result.first,
+    switch (classifierProvider.classifyState) {
+      case ClassifySuccess(:final source, :final result):
+        if (result.isEmpty) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(
+            SnackBar(content: Text('No classification result found')),
           );
-        },
-      );
+        } else {
+          await showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            builder: (context) {
+              return ClassifierDetailSheet(
+                source: source,
+                classifierResult: result.first,
+              );
+            },
+          );
+        }
 
-      if (classifierProvider is CameraClassifierProvider) {
-        classifierProvider.startStream();
-      }
-    } else if (classifyState is ClassifyError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Classify error')),
-      );
+        if (classifierProvider is CameraClassifierProvider) {
+          classifierProvider.startStream();
+        }
+
+      case ClassifyError(:final message):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+
+      default:
+        break;
     }
   }
 }
 
-class ClassifierDetail extends StatelessWidget {
+class ClassifierDetailSheet extends StatelessWidget {
   final XFile source;
   final ClassifierResult classifierResult;
-  const ClassifierDetail({
+  const ClassifierDetailSheet({
     super.key,
     required this.source,
     required this.classifierResult,
@@ -141,7 +148,7 @@ class ClassifierDetail extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(
+            borderRadius: BorderRadius.vertical(
               top: Radius.circular(20),
             ),
           ),

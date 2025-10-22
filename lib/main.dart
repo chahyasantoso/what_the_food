@@ -23,40 +23,38 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // TODO:
-  // perbaiki classifier result. buat threshold, minimal 50%
-  // bikin model loading provider, supaya loading model bisa ada indikator nya, terus kalo error
-  // fallback ke local model.
-  // perbaiki directory
-  // bikin setting page untuk turn on/off background
+  final modelName = 'vision-classifier-food-v1';
+  final modelPath = 'assets/mobilenet.tflite';
+  final labelPath = 'assets/labels.txt';
 
-  final String modelPath = 'assets/mobilenet.tflite';
-  final String modelName = 'vision-classifier-food-v1';
-  final String labelsPath = 'assets/labels.txt';
-
-  final foodModel = await ClassifierModel.fromAsset(
-    modelPath: modelPath,
-    labelPath: labelsPath,
-  );
+  late final ClassifierModel classifierModel;
+  try {
+    classifierModel = await ClassifierModel.fromFirebase(
+      modelName: modelName,
+      labelPath: labelPath,
+    ).timeout(const Duration(seconds: 10));
+  } catch (e) {
+    debugPrint('Error loading firebase');
+    classifierModel = await ClassifierModel.fromAsset(
+      modelPath: modelPath,
+      labelPath: labelPath,
+    );
+  }
 
   runApp(
     MultiProvider(
       providers: [
-        Provider<IsolateService>(
-          create: (context) => IsolateService(),
-        ),
+        Provider<ImagePickerService>(create: (_) => ImagePickerService()),
+        Provider<CameraService>(create: (_) => CameraService()),
+        Provider<IsolateService>(create: (_) => IsolateService()),
+        Provider<ApiServiceHttp>(create: (_) => ApiServiceHttp()),
+        Provider<GeminiService>(create: (_) => GeminiService()),
+        Provider<ClassifierModel>.value(value: classifierModel),
         Provider<FoodClassifierIsolate>(
           create: (context) => FoodClassifierIsolate(
-            model: foodModel,
+            model: context.read<ClassifierModel>(),
             isolateService: context.read<IsolateService>(),
           )..init(),
-        ),
-
-        Provider<ImagePickerService>(
-          create: (_) => ImagePickerService(),
-        ),
-        Provider<CameraService>(
-          create: (_) => CameraService(),
         ),
 
         ChangeNotifierProvider(
@@ -65,7 +63,6 @@ void main() async {
             context.read<FoodClassifierIsolate>(),
           ),
         ),
-
         ChangeNotifierProvider(
           create: (context) => CameraClassifierProvider(
             context.read<CameraService>(),
@@ -74,13 +71,12 @@ void main() async {
           lazy: false,
         ),
 
+        ChangeNotifierProvider(create: (_) => HomePageProvider()),
         ChangeNotifierProvider(
-          create: (context) => HomePageProvider(),
-        ),
-
-        ChangeNotifierProvider(
-          create: (context) =>
-              DetailProvider(ApiServiceHttp(), GeminiService()),
+          create: (context) => DetailProvider(
+            context.read<ApiServiceHttp>(),
+            context.read<GeminiService>(),
+          ),
         ),
       ],
       child: const MyApp(),
@@ -94,10 +90,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'What The Food',
       theme: FoodTheme.lightTheme,
       darkTheme: FoodTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: ThemeMode.system,
       home: HomePage(),
     );
   }

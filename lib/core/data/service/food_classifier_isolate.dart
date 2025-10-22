@@ -42,7 +42,7 @@ class FoodClassifierIsolate {
     IsolateService.buildEntry<ImageData, List<ClassifierResult>>(
       init.initSend,
       onMessage: (imageData) {
-        return foodClassifier.classify(imageData, isTop3: true);
+        return foodClassifier.classify(imageData);
       },
     );
   }

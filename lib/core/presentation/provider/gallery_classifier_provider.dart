@@ -1,5 +1,4 @@
 import 'package:image_picker/image_picker.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
 import 'package:what_the_food/core/data/service/image_adapter.dart';
 import 'package:what_the_food/core/data/service/image_picker_service.dart';
 import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
@@ -19,10 +18,6 @@ class GalleryClassifierProvider extends ClassifierNotifier {
   ClassifyState _classifyState = ClassifyInitial();
   @override
   ClassifyState get classifyState => _classifyState;
-
-  ClassifierResult? _topResult;
-  @override
-  ClassifierResult? get topResult => _topResult;
 
   @override
   bool get isReady => _source != null;
@@ -90,15 +85,11 @@ class GalleryClassifierProvider extends ClassifierNotifier {
 
     _classifyState = ClassifyRunning();
     notifyListeners();
-
     try {
       final adapter = await ImageAdapter.fromXFile(imageFile);
-      final imageData = adapter.data;
-      final result = await foodClassifier.classify(imageData);
+      final result = await foodClassifier.classify(adapter.imageData);
 
       _classifyState = ClassifySuccess(imageFile, result);
-      _topResult = result.isEmpty ? null : result.first;
-
       notifyListeners();
     } catch (e) {
       _classifyState = ClassifyError(e.toString());

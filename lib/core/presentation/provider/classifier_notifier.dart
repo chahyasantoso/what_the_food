@@ -10,7 +10,6 @@ abstract class ClassifierNotifier extends ChangeNotifier {
   ClassifierNotifier(this.foodClassifier);
 
   ClassifyState get classifyState;
-  ClassifierResult? get topResult;
   bool get isReady;
   bool get isBusy => classifyState is ClassifyRunning;
 

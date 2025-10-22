@@ -43,10 +43,21 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     }
   }
 
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        _buildCameraPreview(),
+        _buildResult(),
+      ],
+    );
+  }
+
   Widget _buildCameraPreview() {
-    return Consumer<CameraClassifierProvider>(
-      builder: (context, provider, child) {
-        return switch (provider.state) {
+    return Selector<CameraClassifierProvider, CameraState>(
+      selector: (context, provider) => provider.cameraState,
+      builder: (context, cameraState, child) {
+        return switch (cameraState) {
           CameraInitial() => const Center(
             child: Text('Stream paused'),
           ),
@@ -73,22 +84,11 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
           final data = snapshot.data;
           if (data == null) return SizedBox();
           return ClassifierResultWidget(
+            alignment: Alignment.bottomCenter,
             result: data,
-            mainAxisAlignment: MainAxisAlignment.center,
           );
         },
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: AlignmentGeometry.bottomCenter,
-      children: [
-        _buildCameraPreview(),
-        _buildResult(),
-      ],
     );
   }
 }

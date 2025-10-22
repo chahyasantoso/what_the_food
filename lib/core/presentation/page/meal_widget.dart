@@ -127,19 +127,19 @@ class _MealWidgetState extends State<MealWidget> {
   }
 
   Widget _buildNutritionInfo() {
+    final nutritionState = context.select<DetailProvider, NutritionState>(
+      (provider) => provider.nutritionState,
+    );
+
     return SectionExpansion(
       leading: Icon(Icons.scale_outlined),
       title: Text('Nutrition Info'),
-      subTitle: Consumer<DetailProvider>(
-        builder: (context, provider, child) {
-          return switch (provider.nutritionState) {
-            NutritionSuccess(:final info) when info != null => Text(
-              'Serving size ${info.servingSize}',
-            ),
-            _ => SizedBox(),
-          };
-        },
-      ),
+      subTitle: switch (nutritionState) {
+        NutritionSuccess(:final info) when info != null => Text(
+          'Serving size ${info.servingSize}',
+        ),
+        _ => SizedBox(),
+      },
       initiallyExpanded: true,
       childrenPadding: EdgeInsets.only(
         top: 8,
@@ -148,25 +148,21 @@ class _MealWidgetState extends State<MealWidget> {
         right: 16,
       ),
       children: [
-        Consumer<DetailProvider>(
-          builder: (context, provider, child) {
-            return switch (provider.nutritionState) {
-              NutritionLoading() => Center(
-                child: CircularProgressIndicator(),
-              ),
-              NutritionError(:final message) => Center(
-                child: Text(message),
-              ),
-              NutritionSuccess(:final info) =>
-                info != null
-                    ? NutritionInfoWidget(info: info)
-                    : Center(
-                        child: Text('Nutrition info not found'),
-                      ),
-              _ => SizedBox(),
-            };
-          },
-        ),
+        switch (nutritionState) {
+          NutritionLoading() => Center(
+            child: CircularProgressIndicator(),
+          ),
+          NutritionError(:final message) => Center(
+            child: Text(message),
+          ),
+          NutritionSuccess(:final info) =>
+            info != null
+                ? NutritionInfoWidget(info: info)
+                : Center(
+                    child: Text('Nutrition info not found'),
+                  ),
+          _ => SizedBox(),
+        },
       ],
     );
   }

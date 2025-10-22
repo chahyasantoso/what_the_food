@@ -4,33 +4,11 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:image/image.dart' as img;
 
-sealed class ImageData {
-  const ImageData();
-}
-
-final class EncodedImageData extends ImageData {
-  final TransferableTypedData data;
-  const EncodedImageData(this.data);
-}
-
-final class RawImageData extends ImageData {
-  final int width;
-  final int height;
-  final ImageFormatGroup format;
-  final List<ImagePlane> planes;
-  const RawImageData(this.width, this.height, this.format, this.planes);
-}
-
-class ImagePlane {
-  final TransferableTypedData data;
-  final int bytesPerRow;
-  final int? bytesPerPixel;
-  const ImagePlane(this.data, this.bytesPerRow, this.bytesPerPixel);
-}
-
 class ImageAdapter {
-  final ImageData data;
-  const ImageAdapter._(this.data);
+  final ImageData _imageData;
+  ImageData get imageData => _imageData;
+
+  const ImageAdapter({required ImageData imageData}) : _imageData = imageData;
 
   factory ImageAdapter.fromCameraImage(CameraImage image) {
     final planes = image.planes
@@ -43,8 +21,8 @@ class ImageAdapter {
         )
         .toList();
 
-    return ImageAdapter._(
-      RawImageData(
+    return ImageAdapter(
+      imageData: RawImageData(
         image.width,
         image.height,
         image.format.group,
@@ -56,13 +34,11 @@ class ImageAdapter {
   static Future<ImageAdapter> fromXFile(XFile xfile) async {
     final bytes = await xfile.readAsBytes();
     final ttd = TransferableTypedData.fromList([ByteData.sublistView(bytes)]);
-    return ImageAdapter._(EncodedImageData(ttd));
+    return ImageAdapter(imageData: EncodedImageData(ttd));
   }
 
-  factory ImageAdapter.fromImageData(ImageData data) => ImageAdapter._(data);
-
   img.Image toImage() {
-    switch (data) {
+    switch (imageData) {
       case RawImageData(
         :final width,
         :final height,
@@ -183,4 +159,28 @@ class ImageAdapter {
     final b = ((Y + 1.772 * uf).round().clamp(0, 255)).toInt();
     out.setPixelRgba(x, y, r, g, b, 255);
   }
+}
+
+sealed class ImageData {
+  const ImageData();
+}
+
+final class EncodedImageData extends ImageData {
+  final TransferableTypedData data;
+  const EncodedImageData(this.data);
+}
+
+final class RawImageData extends ImageData {
+  final int width;
+  final int height;
+  final ImageFormatGroup format;
+  final List<ImagePlane> planes;
+  const RawImageData(this.width, this.height, this.format, this.planes);
+}
+
+class ImagePlane {
+  final TransferableTypedData data;
+  final int bytesPerRow;
+  final int? bytesPerPixel;
+  const ImagePlane(this.data, this.bytesPerRow, this.bytesPerPixel);
 }

@@ -50,7 +50,7 @@ class ClassifierModel {
     final firebaseDownloader = FirebaseModelDownloader.instance;
     final model = await firebaseDownloader.getModel(
       modelName,
-      FirebaseModelDownloadType.localModelUpdateInBackground,
+      FirebaseModelDownloadType.localModel,
       FirebaseModelDownloadConditions(
         iosAllowsCellularAccess: true,
         iosAllowsBackgroundDownloading: false,

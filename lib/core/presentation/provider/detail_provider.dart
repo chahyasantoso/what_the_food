@@ -8,22 +8,26 @@ class DetailProvider extends ChangeNotifier {
 
   DetailProvider(this._mealDbService, this._geminiService);
 
-  MealState _detailState = MealInitial();
-  MealState get detailState => _detailState;
+  MealState _mealState = MealInitial();
+  MealState get mealState => _mealState;
 
   NutritionState _nutritionState = NutritionInitial();
   NutritionState get nutritionState => _nutritionState;
 
+  void resetState() {
+    _mealState = MealInitial();
+    _nutritionState = NutritionInitial();
+  }
+
   Future<void> searchMeal(String query) async {
-    _detailState = MealLoading();
+    _mealState = MealLoading();
     notifyListeners();
     try {
       final result = await _mealDbService.searchMeal(query);
-      debugPrint('Hasil ${result.meals}');
-      _detailState = MealSuccess(result.meals);
+      _mealState = MealSuccess(result.meals);
       notifyListeners();
     } catch (e) {
-      _detailState = MealError(e.toString());
+      _mealState = MealError(e.toString());
       notifyListeners();
     }
   }
