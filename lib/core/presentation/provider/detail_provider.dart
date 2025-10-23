@@ -27,7 +27,9 @@ class DetailProvider extends ChangeNotifier {
       _mealState = MealSuccess(result.meals);
       notifyListeners();
     } catch (e) {
-      _mealState = MealError(e.toString());
+      debugPrint('Mealdb error ${e.toString()}');
+
+      _mealState = MealError('Search meal error, try again');
       notifyListeners();
     }
   }
@@ -43,7 +45,8 @@ class DetailProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('fetchNutrient error ${e.toString()}');
-      _nutritionState = NutritionError('Oops Gemini error');
+
+      _nutritionState = NutritionError('Fetch nutrient error, try again');
       notifyListeners();
     }
   }

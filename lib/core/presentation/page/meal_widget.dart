@@ -1,28 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:what_the_food/core/data/service/api_service_http.dart';
-import 'package:what_the_food/core/presentation/page/nutrition_info_widget.dart';
-import 'package:what_the_food/core/presentation/provider/detail_provider.dart';
 import 'package:what_the_food/style/typography/food_text_style.dart';
 
-class MealWidget extends StatefulWidget {
+class MealWidget extends StatelessWidget {
   final Meal meal;
   const MealWidget({super.key, required this.meal});
-
-  @override
-  State<MealWidget> createState() => _MealWidgetState();
-}
-
-class _MealWidgetState extends State<MealWidget> {
-  @override
-  void initState() {
-    super.initState();
-    final provider = context.read<DetailProvider>();
-    Future.microtask(() {
-      provider.fetchNutrition(widget.meal.name);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,18 +14,17 @@ class _MealWidgetState extends State<MealWidget> {
         padding: const EdgeInsets.symmetric(vertical: 16.0),
         child: Column(
           children: [
-            _buildHeader(),
+            _buildHeader(context),
             SizedBox(height: 16),
-            _buildNutritionInfo(),
-            _buildIngredients(),
-            _buildInstructions(),
+            _buildIngredients(context),
+            _buildInstructions(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -51,7 +33,7 @@ class _MealWidgetState extends State<MealWidget> {
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: CachedNetworkImage(
-              imageUrl: widget.meal.thumb,
+              imageUrl: meal.thumb,
               width: 125,
               height: 125,
               errorWidget: (context, url, error) {
@@ -63,7 +45,7 @@ class _MealWidgetState extends State<MealWidget> {
           ),
           Flexible(
             child: Text(
-              widget.meal.name,
+              meal.name,
               style: FoodTextStyle.titleLarge,
             ),
           ),
@@ -72,16 +54,15 @@ class _MealWidgetState extends State<MealWidget> {
     );
   }
 
-  Widget _buildIngredients() {
+  Widget _buildIngredients(BuildContext context) {
     return SectionExpansion(
       leading: Icon(Icons.fastfood),
       title: Text('Ingredients'),
       childrenPadding: EdgeInsets.symmetric(horizontal: 16),
       color: ColorScheme.of(context).secondaryContainer,
       children: [
-        if (widget.meal.ingredients.isEmpty)
-          Center(child: Text('No ingredients')),
-        for (final ingredient in widget.meal.ingredients)
+        if (meal.ingredients.isEmpty) Center(child: Text('No ingredients')),
+        for (final ingredient in meal.ingredients)
           Column(
             children: [
               Row(
@@ -103,7 +84,7 @@ class _MealWidgetState extends State<MealWidget> {
     );
   }
 
-  Widget _buildInstructions() {
+  Widget _buildInstructions(BuildContext context) {
     return SectionExpansion(
       leading: Icon(Icons.menu_book_outlined),
       title: Text('Instructions'),
@@ -111,7 +92,7 @@ class _MealWidgetState extends State<MealWidget> {
       color: ColorScheme.of(context).tertiaryContainer,
       backgroundColor: ColorScheme.of(context).secondaryContainer,
       children: [
-        widget.meal.instruction.isEmpty
+        meal.instruction.isEmpty
             ? ConstrainedBox(
                 constraints: BoxConstraints(minHeight: 200),
                 child: Center(
@@ -120,49 +101,8 @@ class _MealWidgetState extends State<MealWidget> {
               )
             : Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: Text(widget.meal.instruction),
+                child: Text(meal.instruction),
               ),
-      ],
-    );
-  }
-
-  Widget _buildNutritionInfo() {
-    final nutritionState = context.select<DetailProvider, NutritionState>(
-      (provider) => provider.nutritionState,
-    );
-
-    return SectionExpansion(
-      leading: Icon(Icons.scale_outlined),
-      title: Text('Nutrition Info'),
-      subTitle: switch (nutritionState) {
-        NutritionSuccess(:final info) when info != null => Text(
-          'Serving size ${info.servingSize}',
-        ),
-        _ => SizedBox(),
-      },
-      initiallyExpanded: true,
-      childrenPadding: EdgeInsets.only(
-        top: 8,
-        left: 16,
-        bottom: 16,
-        right: 16,
-      ),
-      children: [
-        switch (nutritionState) {
-          NutritionLoading() => Center(
-            child: CircularProgressIndicator(),
-          ),
-          NutritionError(:final message) => Center(
-            child: Text(message),
-          ),
-          NutritionSuccess(:final info) =>
-            info != null
-                ? NutritionInfoWidget(info: info)
-                : Center(
-                    child: Text('Nutrition info not found'),
-                  ),
-          _ => SizedBox(),
-        },
       ],
     );
   }

@@ -56,7 +56,7 @@ class _HomeViewState extends State<HomeView> {
               SizedBox.expand(
                 child: Lottie.asset(
                   'assets/gradient_6.json',
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fill,
                   repeat: true,
                   //animate: false,
                 ),
@@ -98,7 +98,7 @@ class _HomeViewState extends State<HomeView> {
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(
-            SnackBar(content: Text('No classification result found')),
+            SnackBar(content: Text('Food not recognized')),
           );
         } else {
           await showModalBottomSheet(

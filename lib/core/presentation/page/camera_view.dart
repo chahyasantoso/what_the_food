@@ -2,8 +2,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:what_the_food/core/presentation/page/classifier_result_widget.dart';
+import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
 
-import '../provider/camera_classifier_provider.dart';
 import '../state/camera_state.dart';
 
 class CameraView extends StatefulWidget {
@@ -14,20 +14,23 @@ class CameraView extends StatefulWidget {
 }
 
 class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
-  late CameraClassifierProvider _provider;
+  late CameraClassifierProvider _cameraProvider;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _provider = context.read<CameraClassifierProvider>();
-    Future.microtask(() => _provider.startCamera(startStreaming: true));
+    _cameraProvider = context.read<CameraClassifierProvider>();
+    Future.microtask(() async {
+      await _cameraProvider.init();
+      _cameraProvider.startCamera(startStreaming: true);
+    });
   }
 
   @override
   void dispose() {
-    _provider.cameraDispose();
+    _cameraProvider.cameraDispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -37,9 +40,9 @@ class CameraViewState extends State<CameraView> with WidgetsBindingObserver {
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      _provider.stopCamera();
+      _cameraProvider.stopCamera();
     } else if (state == AppLifecycleState.resumed) {
-      _provider.startCamera(startStreaming: true);
+      _cameraProvider.startCamera(startStreaming: true);
     }
   }
 

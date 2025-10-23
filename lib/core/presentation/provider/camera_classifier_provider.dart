@@ -55,12 +55,6 @@ class CameraClassifierProvider extends ClassifierNotifier {
   }
 
   Future<void> startCamera({bool startStreaming = false}) async {
-    if (_cameras.isEmpty) {
-      _cameraState = const CameraError('No cameras to start');
-      notifyListeners();
-      return;
-    }
-
     _cameraState = const CameraLoading();
     notifyListeners();
     try {
@@ -71,7 +65,8 @@ class CameraClassifierProvider extends ClassifierNotifier {
         await startStream();
       }
     } catch (e) {
-      _cameraState = CameraError('Start failed: $e');
+      debugPrint('Cannot start camera ${e.toString()}');
+      _cameraState = CameraError('Cannot start camera');
       notifyListeners();
     }
   }
@@ -87,7 +82,8 @@ class CameraClassifierProvider extends ClassifierNotifier {
       _streamState = const StreamIdle();
       notifyListeners();
     } catch (e) {
-      _cameraState = CameraError('Stop failed: $e');
+      debugPrint('Cannot stop camera ${e.toString()}');
+      _cameraState = CameraError('Cannot stop camera');
       notifyListeners();
     }
   }
@@ -128,7 +124,7 @@ class CameraClassifierProvider extends ClassifierNotifier {
       _streamState = const StreamRunning();
       notifyListeners();
     } catch (e) {
-      _streamState = StreamError('$e');
+      _streamState = StreamError('Cant start stream');
       notifyListeners();
     }
   }
@@ -140,7 +136,7 @@ class CameraClassifierProvider extends ClassifierNotifier {
       _streamState = const StreamIdle();
       notifyListeners();
     } catch (e) {
-      _streamState = StreamError('Failed to stop stream: $e');
+      _streamState = StreamError('Cant stop stream');
       notifyListeners();
     }
   }
