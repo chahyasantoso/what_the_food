@@ -1,8 +1,8 @@
 import 'package:image_picker/image_picker.dart';
-import 'package:what_the_food/core/data/service/image_adapter.dart';
-import 'package:what_the_food/core/data/service/image_picker_service.dart';
-import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
-import 'package:what_the_food/core/presentation/state/picker_state.dart';
+import 'package:what_the_food/data/service/image_adapter.dart';
+import 'package:what_the_food/data/service/image_picker_service.dart';
+import 'package:what_the_food/presentation/provider/classifier_notifier.dart';
+import 'package:what_the_food/presentation/state/picker_state.dart';
 
 class GalleryClassifierProvider extends ClassifierNotifier {
   final ImagePickerService _pickerService;

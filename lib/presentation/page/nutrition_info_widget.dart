@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/gemini_service.dart';
+import 'package:what_the_food/data/service/gemini_service.dart';
 import 'package:what_the_food/style/typography/food_text_style.dart';
 
 class NutritionInfoWidget extends StatelessWidget {

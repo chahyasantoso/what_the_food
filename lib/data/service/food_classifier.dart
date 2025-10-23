@@ -1,8 +1,8 @@
 ﻿import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
-import 'package:what_the_food/core/data/service/classifier_model.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/image_adapter.dart';
+import 'package:what_the_food/data/service/classifier_model.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/data/service/image_adapter.dart';
 
 class ClassifierConfig {
   final double threshold;

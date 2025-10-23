@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/camera_service.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/image_adapter.dart';
-import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
+import 'package:what_the_food/data/service/camera_service.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/data/service/image_adapter.dart';
+import 'package:what_the_food/presentation/provider/classifier_notifier.dart';
 
 import '../state/camera_state.dart';
 import '../state/stream_state.dart';

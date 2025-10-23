@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/presentation/page/classifier_result_widget.dart';
-import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
+import 'package:what_the_food/presentation/page/classifier_result_widget.dart';
+import 'package:what_the_food/presentation/provider/camera_classifier_provider.dart';
 
 import '../state/camera_state.dart';
 

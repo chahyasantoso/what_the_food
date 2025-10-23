@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/presentation/page/classifier_result_widget.dart';
-import 'package:what_the_food/core/presentation/page/meal_widget.dart';
-import 'package:what_the_food/core/presentation/page/nutrition_info_widget.dart';
-import 'package:what_the_food/core/presentation/provider/detail_provider.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/presentation/page/classifier_result_widget.dart';
+import 'package:what_the_food/presentation/page/meal_widget.dart';
+import 'package:what_the_food/presentation/page/nutrition_info_widget.dart';
+import 'package:what_the_food/presentation/provider/detail_provider.dart';
 
 class DetailPage extends StatefulWidget {
   final XFile source;

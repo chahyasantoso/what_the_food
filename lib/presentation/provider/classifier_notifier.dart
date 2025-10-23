@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/data/service/food_classifier_isolate.dart';
 
 abstract class ClassifierNotifier extends ChangeNotifier {
   final FoodClassifierIsolate foodClassifier;

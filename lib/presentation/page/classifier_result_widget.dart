@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
 import 'package:what_the_food/style/typography/food_text_style.dart';
 
 class ClassifierResultWidget extends StatelessWidget {

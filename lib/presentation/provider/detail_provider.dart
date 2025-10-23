@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/api_service_http.dart';
-import 'package:what_the_food/core/data/service/gemini_service.dart';
+import 'package:what_the_food/data/service/api_service_http.dart';
+import 'package:what_the_food/data/service/gemini_service.dart';
 
 class DetailProvider extends ChangeNotifier {
   final ApiServiceHttp _mealDbService;

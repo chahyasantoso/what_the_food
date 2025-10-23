@@ -2,14 +2,14 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/presentation/page/camera_view.dart';
-import 'package:what_the_food/core/presentation/page/detail_page.dart';
-import 'package:what_the_food/core/presentation/page/gallery_view.dart';
-import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/classifier_notifier.dart';
-import 'package:what_the_food/core/presentation/provider/gallery_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/home_page_provider.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/presentation/page/camera_view.dart';
+import 'package:what_the_food/presentation/page/detail_page.dart';
+import 'package:what_the_food/presentation/page/gallery_view.dart';
+import 'package:what_the_food/presentation/provider/camera_classifier_provider.dart';
+import 'package:what_the_food/presentation/provider/classifier_notifier.dart';
+import 'package:what_the_food/presentation/provider/gallery_classifier_provider.dart';
+import 'package:what_the_food/presentation/provider/home_page_provider.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

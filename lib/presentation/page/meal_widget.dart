@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/api_service_http.dart';
+import 'package:what_the_food/data/service/api_service_http.dart';
 import 'package:what_the_food/style/typography/food_text_style.dart';
 
 class MealWidget extends StatelessWidget {

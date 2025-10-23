@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:what_the_food/core/data/service/classifier_model.dart';
-import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
-import 'package:what_the_food/core/data/service/isolate_service.dart';
+import 'package:what_the_food/data/service/classifier_model.dart';
+import 'package:what_the_food/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/data/service/isolate_service.dart';
 
 class ModelLoaderProvider extends ChangeNotifier {
   final String _modelName;

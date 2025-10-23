@@ -1,21 +1,21 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:what_the_food/core/data/service/api_service_http.dart';
-import 'package:what_the_food/core/data/service/camera_service.dart';
-import 'package:what_the_food/core/data/service/classifier_model.dart';
-import 'package:what_the_food/core/data/service/food_classifier_isolate.dart';
-import 'package:what_the_food/core/data/service/gemini_service.dart';
-import 'package:what_the_food/core/data/service/image_picker_service.dart';
-import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/presentation/page/home_page.dart';
-import 'package:what_the_food/core/presentation/page/splash_page.dart';
-import 'package:what_the_food/core/presentation/provider/camera_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/detail_provider.dart';
-import 'package:what_the_food/core/presentation/provider/gallery_classifier_provider.dart';
-import 'package:what_the_food/core/presentation/provider/home_page_provider.dart';
-import 'package:what_the_food/core/presentation/provider/model_loader_provider.dart';
+import 'package:what_the_food/data/service/api_service_http.dart';
+import 'package:what_the_food/data/service/camera_service.dart';
+import 'package:what_the_food/data/service/classifier_model.dart';
+import 'package:what_the_food/data/service/food_classifier_isolate.dart';
+import 'package:what_the_food/data/service/gemini_service.dart';
+import 'package:what_the_food/data/service/image_picker_service.dart';
+import 'package:what_the_food/data/service/isolate_service.dart';
 import 'package:what_the_food/firebase_options.dart';
+import 'package:what_the_food/presentation/page/home_page.dart';
+import 'package:what_the_food/presentation/page/splash_page.dart';
+import 'package:what_the_food/presentation/provider/camera_classifier_provider.dart';
+import 'package:what_the_food/presentation/provider/detail_provider.dart';
+import 'package:what_the_food/presentation/provider/gallery_classifier_provider.dart';
+import 'package:what_the_food/presentation/provider/home_page_provider.dart';
+import 'package:what_the_food/presentation/provider/model_loader_provider.dart';
 import 'package:what_the_food/style/theme/food_theme.dart';
 
 void main() async {

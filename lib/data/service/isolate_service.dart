@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:flutter/services.dart';
-import 'package:what_the_food/core/data/service/isolate_message.dart';
+import 'package:what_the_food/data/service/isolate_message.dart';
 
 class IsolateService {
   IsolateService();

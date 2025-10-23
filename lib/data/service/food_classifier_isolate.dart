@@ -1,10 +1,10 @@
-import 'package:what_the_food/core/data/service/classifier_model.dart';
-import 'package:what_the_food/core/data/service/classifier_result.dart';
-import 'package:what_the_food/core/data/service/food_classifier.dart';
-import 'package:what_the_food/core/data/service/image_adapter.dart';
-import 'package:what_the_food/core/data/service/isolate_message.dart';
-import 'package:what_the_food/core/data/service/isolate_service.dart';
-import 'package:what_the_food/core/data/service/model_info.dart';
+import 'package:what_the_food/data/service/classifier_model.dart';
+import 'package:what_the_food/data/service/classifier_result.dart';
+import 'package:what_the_food/data/service/food_classifier.dart';
+import 'package:what_the_food/data/service/image_adapter.dart';
+import 'package:what_the_food/data/service/isolate_message.dart';
+import 'package:what_the_food/data/service/isolate_service.dart';
+import 'package:what_the_food/data/service/model_info.dart';
 
 class FoodClassifierIsolate {
   final ClassifierModel _model;

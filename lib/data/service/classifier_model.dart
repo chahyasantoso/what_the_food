@@ -1,7 +1,7 @@
 import 'package:firebase_ml_model_downloader/firebase_ml_model_downloader.dart';
 import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-import 'package:what_the_food/core/data/service/model_info.dart';
+import 'package:what_the_food/data/service/model_info.dart';
 
 class ClassifierModel {
   final Interpreter interpreter;
